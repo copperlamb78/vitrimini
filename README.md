@@ -50,24 +50,24 @@ O **VitriMini** elimina a fricção de plataformas complexas de e-commerce para 
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="./screenshots/02a-vitrine-topo-desktop.png" alt="Vitrine Pública VitriMini" />
+      <img src="./docs/assets/vitrine-publica.png" alt="Vitrine Pública VitriMini" />
       <br />
       <sub><strong>Vitrine Pública</strong> — Catálogo mobile-first com busca, temas e datas de entrega</sub>
     </td>
     <td align="center" width="33%">
-      <img src="./screenshots/02b-vitrine-checkout-desktop.png" alt="Checkout e Pagamento VitriMini" />
+      <img src="./docs/assets/checkout-pagamento.png" alt="Checkout e Pagamento VitriMini" />
       <br />
       <sub><strong>Checkout & Pagamento</strong> — Pedidos via WhatsApp ou Pix/Cartão no Mercado Pago</sub>
     </td>
     <td align="center" width="33%">
-      <img src="./screenshots/05a-painel-produtos-desktop.png" alt="Painel de Gestão VitriMini" />
+      <img src="./docs/assets/painel-gestao.png" alt="Painel de Gestão VitriMini" />
       <br />
       <sub><strong>Painel de Gestão</strong> — Edição rápida de produtos, estoque, pedidos e financeiro</sub>
     </td>
   </tr>
 </table>
 
-> **Material de demonstração adicional:** posters e vídeos de demonstração da vitrine e do painel também estão disponíveis em [`frontend/public/videos/`](./frontend/public/videos/) (`cliente-poster.webp`, `painel-poster.webp`) e mais capturas desktop/mobile em [`screenshots/`](./screenshots/).
+> **Material de demonstração adicional:** posters e vídeos de demonstração da vitrine e do painel também estão disponíveis em [`frontend/public/videos/`](./frontend/public/videos/) (`cliente-poster.webp`, `painel-poster.webp`).
 
 ---
 
@@ -197,7 +197,8 @@ VitriMini/
 │   │   ├── services/             # api.ts, adminApi.ts
 │   │   └── utils/                # seo, compressImage, useDebouncedValue, deliverySchedule...
 │   └── .env.example
-├── screenshots/                  # Capturas de tela desktop e mobile do produto
+├── docs/
+│   └── assets/                   # Capturas de tela utilizadas no README
 └── README.md
 ```
 
