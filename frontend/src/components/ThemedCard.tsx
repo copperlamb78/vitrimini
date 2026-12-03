@@ -31,7 +31,7 @@ export function ThemedCard({
   const mergedStyle: CSSProperties = {
     backgroundColor: `var(--vm-surface, ${resolvedTheme.surfaceColor})`,
     color: `var(--vm-text, ${resolvedTheme.textColor})`,
-    borderColor: resolvedTheme.borderColor,
+    borderColor: `var(--vm-border, ${resolvedTheme.borderColor})`,
     borderWidth: '1px',
     borderStyle: 'solid',
     ...style,

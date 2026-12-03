@@ -11,7 +11,8 @@ import {
   Bug,
   Rocket,
 } from 'lucide-react';
-import logoVitriMini from '../../assets/logo-vitrimini.png';
+import { BrandLogo } from '../../components/BrandLogo';
+import { ThemeToggle } from '../../components/ThemeToggle';
 
 export type AdminTab =
   | 'overview'
@@ -79,15 +80,14 @@ export function AdminSidebar({
   const renderNavContent = (isMobile: boolean) => (
     <div className="flex h-full flex-col">
       {/* Topo */}
-      <div className="border-b border-zinc-200 px-4 py-4">
+      <div className="border-b border-zinc-200 px-4 py-4 dark:border-zinc-800">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <img
-              src={logoVitriMini}
+            <BrandLogo
               alt="Logo da VitriMini"
               className="h-6 w-auto object-contain"
             />
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-zinc-900 px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap text-white">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-zinc-900 px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap text-white dark:border dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100">
               <ShieldCheck className="h-3 w-3 text-rose-400" />
               Super Admin
             </span>
@@ -97,13 +97,13 @@ export function AdminSidebar({
               type="button"
               onClick={onCloseMobile}
               aria-label="Fechar menu"
-              className="cursor-pointer rounded-lg p-1.5 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900"
+              className="cursor-pointer rounded-lg p-1.5 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
             >
               <X className="h-5 w-5" />
             </button>
           )}
         </div>
-        <p className="mt-2 truncate text-xs text-zinc-500" title={userEmail}>
+        <p className="mt-2 truncate text-xs text-zinc-500 dark:text-zinc-400" title={userEmail}>
           {userEmail}
         </p>
       </div>
@@ -132,8 +132,8 @@ export function AdminSidebar({
                 }}
                 className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-xs font-bold transition ${
                   isActive
-                    ? 'bg-zinc-900 text-white shadow-2xs'
-                    : 'text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900'
+                    ? 'bg-zinc-900 text-white shadow-2xs dark:bg-rose-500/15 dark:text-rose-300 dark:ring-1 dark:ring-rose-500/25'
+                    : 'text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800/70 dark:hover:text-zinc-50'
                 }`}
               >
                 <span className="flex items-center gap-2.5 truncate">
@@ -151,11 +151,12 @@ export function AdminSidebar({
       </nav>
 
       {/* Rodapé */}
-      <div className="border-t border-zinc-200 p-3">
+      <div className="flex items-center gap-2 border-t border-zinc-200 p-3 dark:border-zinc-800">
+        <ThemeToggle compact />
         <button
           type="button"
           onClick={onLogout}
-          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 hover:text-zinc-900"
+          className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800/70 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
         >
           <LogOut className="h-4 w-4" />
           Sair
@@ -167,7 +168,7 @@ export function AdminSidebar({
   return (
     <>
       {/* Sidebar Desktop Fixa */}
-      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-20 lg:flex lg:w-64 lg:flex-col lg:border-r lg:border-zinc-200 lg:bg-white">
+      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-20 lg:flex lg:w-64 lg:flex-col lg:border-r lg:border-zinc-200 lg:bg-white dark:lg:border-zinc-800 dark:lg:bg-zinc-900">
         {renderNavContent(false)}
       </aside>
 
@@ -180,7 +181,7 @@ export function AdminSidebar({
       >
         <div
           onClick={onCloseMobile}
-          className={`fixed inset-0 bg-black/40 transition-opacity duration-200 ${
+          className={`fixed inset-0 bg-black/40 transition-opacity duration-200 dark:bg-black/70 ${
             mobileOpen ? 'opacity-100' : 'opacity-0'
           }`}
         />
@@ -189,7 +190,7 @@ export function AdminSidebar({
           role="dialog"
           aria-modal="true"
           aria-label="Menu do painel Super Admin"
-          className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-white shadow-xl transition-transform duration-200 ease-out ${
+          className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] border-r border-zinc-200 bg-white shadow-xl transition-transform duration-200 ease-out dark:border-zinc-800 dark:bg-zinc-900 ${
             mobileOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
         >

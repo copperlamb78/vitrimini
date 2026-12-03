@@ -120,36 +120,44 @@ export function AdminErrorsTab({
     <div className="space-y-4">
       {data && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-2xl border border-zinc-200 bg-white p-3.5">
-            <p className="text-[11px] font-semibold text-zinc-500">Erros Abertos</p>
-            <p className="mt-1 text-xl font-extrabold text-red-600">
+          <div className="rounded-2xl border border-zinc-200 bg-white p-3.5 dark:border-zinc-800 dark:bg-zinc-900">
+            <p className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
+              Erros Abertos
+            </p>
+            <p className="mt-1 text-xl font-extrabold text-rose-600 dark:text-rose-400">
               {data.summary.openCount}
             </p>
           </div>
-          <div className="rounded-2xl border border-zinc-200 bg-white p-3.5">
-            <p className="text-[11px] font-semibold text-zinc-500">Críticos (24h)</p>
-            <p className="mt-1 text-xl font-extrabold text-zinc-900">
+          <div className="rounded-2xl border border-zinc-200 bg-white p-3.5 dark:border-zinc-800 dark:bg-zinc-900">
+            <p className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
+              Críticos (24h)
+            </p>
+            <p className="mt-1 text-xl font-extrabold text-zinc-900 dark:text-zinc-50">
               {data.summary.critical24hCount}
             </p>
           </div>
-          <div className="rounded-2xl border border-zinc-200 bg-white p-3.5">
-            <p className="text-[11px] font-semibold text-zinc-500">Frontend vs Backend</p>
-            <p className="mt-1 text-sm font-extrabold text-zinc-900">
+          <div className="rounded-2xl border border-zinc-200 bg-white p-3.5 dark:border-zinc-800 dark:bg-zinc-900">
+            <p className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
+              Frontend vs Backend
+            </p>
+            <p className="mt-1 text-sm font-extrabold text-zinc-900 dark:text-zinc-50">
               {data.summary.frontendOpenCount} Front / {data.summary.backendOpenCount} Back
             </p>
           </div>
-          <div className="rounded-2xl border border-zinc-200 bg-white p-3.5">
-            <p className="text-[11px] font-semibold text-zinc-500">Pagamentos / Webhook</p>
-            <p className="mt-1 text-xl font-extrabold text-amber-600">
+          <div className="rounded-2xl border border-zinc-200 bg-white p-3.5 dark:border-zinc-800 dark:bg-zinc-900">
+            <p className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
+              Pagamentos / Webhook
+            </p>
+            <p className="mt-1 text-xl font-extrabold text-indigo-600 dark:text-indigo-400">
               {data.summary.paymentOpenCount}
             </p>
           </div>
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-zinc-200 bg-white p-3">
+      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900">
         <div className="relative min-w-[180px] flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-400 dark:text-zinc-400" />
           <input
             type="text"
             value={q}
@@ -158,7 +166,7 @@ export function AdminErrorsTab({
               setQ(e.target.value);
             }}
             placeholder="Buscar mensagem ou rota..."
-            className="w-full rounded-xl border border-zinc-200 py-2 pr-3 pl-9 text-xs outline-none"
+            className="w-full rounded-xl border border-zinc-200 bg-white py-2 pr-3 pl-9 text-xs text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-rose-500 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-rose-500"
           />
         </div>
         <select
@@ -167,7 +175,7 @@ export function AdminErrorsTab({
             setPage(1);
             setStatus(e.target.value);
           }}
-          className="cursor-pointer rounded-xl border border-zinc-200 bg-white px-2.5 py-2 text-xs font-semibold"
+          className="cursor-pointer rounded-xl border border-zinc-200 bg-white px-2.5 py-2 text-xs font-semibold text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-100"
         >
           <option value="">Todos status</option>
           <option value="OPEN">OPEN</option>
@@ -181,7 +189,7 @@ export function AdminErrorsTab({
             setPage(1);
             setSource(e.target.value);
           }}
-          className="cursor-pointer rounded-xl border border-zinc-200 bg-white px-2.5 py-2 text-xs font-semibold"
+          className="cursor-pointer rounded-xl border border-zinc-200 bg-white px-2.5 py-2 text-xs font-semibold text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-100"
         >
           <option value="">Todas origens</option>
           <option value="BACKEND">BACKEND</option>
@@ -196,7 +204,7 @@ export function AdminErrorsTab({
             setPage(1);
             setSeverity(e.target.value);
           }}
-          className="cursor-pointer rounded-xl border border-zinc-200 bg-white px-2.5 py-2 text-xs font-semibold"
+          className="cursor-pointer rounded-xl border border-zinc-200 bg-white px-2.5 py-2 text-xs font-semibold text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-100"
         >
           <option value="">Severidade</option>
           <option value="CRITICAL">CRITICAL</option>
@@ -207,7 +215,7 @@ export function AdminErrorsTab({
           type="button"
           disabled={saving}
           onClick={() => void handlePurgeResolved()}
-          className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-zinc-200 px-3 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+          className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800"
         >
           <Trash2 className="h-3.5 w-3.5" /> Limpar resolvidos
         </button>
@@ -215,10 +223,10 @@ export function AdminErrorsTab({
 
       {loading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="h-6 w-6 animate-spin text-rose-600" />
+          <Loader2 className="h-6 w-6 animate-spin text-rose-600 dark:text-rose-400" />
         </div>
       ) : !data || data.items.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-zinc-300 bg-white p-8 text-center text-xs text-zinc-500">
+        <div className="rounded-2xl border border-dashed border-zinc-300 bg-white p-8 text-center text-xs text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400">
           Nenhum erro encontrado com os filtros atuais.
         </div>
       ) : (
@@ -231,40 +239,40 @@ export function AdminErrorsTab({
                 setSelected(errItem);
                 setNote(errItem.resolutionNote || '');
               }}
-              className="block w-full cursor-pointer rounded-2xl border border-zinc-200 bg-white p-4 text-left transition hover:border-zinc-300"
+              className="block w-full cursor-pointer rounded-2xl border border-zinc-200 bg-white p-4 text-left transition hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700 dark:hover:bg-zinc-800/60"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span
                     className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                       errItem.severity === 'CRITICAL'
-                        ? 'bg-red-100 text-red-800'
+                        ? 'border border-rose-200 bg-rose-100 text-rose-800 dark:border-rose-500/30 dark:bg-rose-950/30 dark:text-rose-300'
                         : errItem.severity === 'ERROR'
-                          ? 'bg-amber-100 text-amber-800'
-                          : 'bg-zinc-100 text-zinc-700'
+                          ? 'border border-indigo-200 bg-indigo-100 text-indigo-800 dark:border-indigo-500/30 dark:bg-indigo-950/35 dark:text-indigo-300'
+                          : 'border border-zinc-200 bg-zinc-100 text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
                     }`}
                   >
                     {errItem.severity}
                   </span>
-                  <span className="rounded-full bg-zinc-900 px-2 py-0.5 text-[10px] font-bold text-white">
+                  <span className="rounded-full bg-zinc-900 px-2 py-0.5 text-[10px] font-bold text-white dark:bg-zinc-100 dark:text-zinc-950">
                     {errItem.source}
                   </span>
-                  <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-semibold text-zinc-700">
+                  <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                     {errItem.category}
                   </span>
-                  <span className="text-xs font-bold text-rose-600">
+                  <span className="text-xs font-bold text-rose-600 dark:text-rose-400">
                     {errItem.occurrenceCount}x
                   </span>
                 </div>
-                <span className="text-[11px] text-zinc-400">
+                <span className="text-[11px] text-zinc-400 dark:text-zinc-400">
                   Último: {new Date(errItem.lastSeenAt).toLocaleString('pt-BR')}
                 </span>
               </div>
-              <p className="mt-1.5 line-clamp-2 text-xs font-bold text-zinc-900">
+              <p className="mt-1.5 line-clamp-2 text-xs font-bold text-zinc-900 dark:text-zinc-50">
                 {errItem.message}
               </p>
               {errItem.route && (
-                <p className="mt-0.5 font-mono text-[11px] text-zinc-500">
+                <p className="mt-0.5 font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
                   {errItem.method ? `${errItem.method} ` : ''}
                   {errItem.route}
                 </p>
@@ -280,18 +288,18 @@ export function AdminErrorsTab({
             type="button"
             disabled={page <= 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="cursor-pointer rounded-xl border border-zinc-200 bg-white px-3 py-1.5 font-semibold disabled:opacity-40"
+            className="cursor-pointer rounded-xl border border-zinc-200 bg-white px-3 py-1.5 font-semibold text-zinc-700 hover:bg-zinc-50 disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800/60"
           >
             Anterior
           </button>
-          <span className="font-semibold text-zinc-600">
+          <span className="font-semibold text-zinc-600 dark:text-zinc-300">
             Página {page} de {data.totalPages}
           </span>
           <button
             type="button"
             disabled={page >= data.totalPages}
             onClick={() => setPage((p) => p + 1)}
-            className="cursor-pointer rounded-xl border border-zinc-200 bg-white px-3 py-1.5 font-semibold disabled:opacity-40"
+            className="cursor-pointer rounded-xl border border-zinc-200 bg-white px-3 py-1.5 font-semibold text-zinc-700 hover:bg-zinc-50 disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800/60"
           >
             Próxima
           </button>
@@ -302,56 +310,56 @@ export function AdminErrorsTab({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 dark:bg-black/70"
           onClick={() => setSelected(null)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[90vh] w-full max-w-2xl space-y-4 overflow-y-auto rounded-2xl bg-white p-5 shadow-xl"
+            className="max-h-[90vh] w-full max-w-2xl space-y-4 overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-5 shadow-xl dark:border-zinc-800 dark:bg-zinc-900"
           >
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-2">
-                <AlertTriangle className="h-5 w-5 text-red-600" />
-                <h3 className="text-sm font-extrabold text-zinc-900">
+                <AlertTriangle className="h-5 w-5 text-rose-600 dark:text-rose-400" />
+                <h3 className="text-sm font-extrabold text-zinc-900 dark:text-zinc-50">
                   Detalhes do Erro ({selected.occurrenceCount}x)
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setSelected(null)}
-                className="cursor-pointer rounded-lg p-1 text-zinc-400 hover:bg-zinc-100"
+                className="cursor-pointer rounded-lg p-1 text-zinc-400 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="rounded-xl bg-zinc-50 p-3 text-xs">
-              <p className="font-bold text-zinc-900">{selected.message}</p>
-              <p className="mt-1 text-zinc-500">
+            <div className="rounded-xl bg-zinc-50 p-3 text-xs dark:bg-zinc-800/70">
+              <p className="font-bold text-zinc-900 dark:text-zinc-100">{selected.message}</p>
+              <p className="mt-1 text-zinc-500 dark:text-zinc-400">
                 Rota: {selected.method || ''} {selected.route || '—'} • 1ª vez:{' '}
                 {new Date(selected.firstSeenAt).toLocaleString('pt-BR')}
               </p>
               {(selected.userId || selected.catalogId) && (
-                <p className="mt-0.5 font-mono text-[11px] text-zinc-500">
+                <p className="mt-0.5 font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
                   userId={selected.userId || '—'} | catalogId={selected.catalogId || '—'}
                 </p>
               )}
             </div>
 
             {selected.stack && (
-              <pre className="max-h-48 overflow-auto rounded-xl bg-zinc-950 p-3 text-[11px] text-zinc-100">
+              <pre className="max-h-48 overflow-auto rounded-xl border border-zinc-800 bg-zinc-950 p-3 text-[11px] text-zinc-100 dark:border-zinc-700 dark:bg-zinc-800/70">
                 {selected.stack}
               </pre>
             )}
 
             {Boolean(selected.contextJson) && (
-              <pre className="max-h-36 overflow-auto rounded-xl bg-zinc-100 p-3 text-[11px] text-zinc-800">
+              <pre className="max-h-36 overflow-auto rounded-xl bg-zinc-100 p-3 text-[11px] text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200">
                 {JSON.stringify(selected.contextJson, null, 2)}
               </pre>
             )}
 
             <div>
-              <label className="block text-xs font-semibold text-zinc-700">
+              <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                 Nota de resolução (opcional)
               </label>
               <input
@@ -359,7 +367,7 @@ export function AdminErrorsTab({
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="Ex: Corrigido no commit X / Ruído de bot"
-                className="mt-1 w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs"
+                className="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs text-zinc-900 outline-none placeholder:text-zinc-400 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-100 dark:placeholder:text-zinc-500"
               />
             </div>
 
@@ -370,7 +378,7 @@ export function AdminErrorsTab({
                   void navigator.clipboard.writeText(buildDebugMarkdown(selected));
                   onToast('Relatório Markdown copiado para debug!');
                 }}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-300 px-3 py-2 text-xs font-bold text-zinc-800 hover:bg-zinc-50"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-bold text-zinc-800 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800"
               >
                 <Copy className="h-3.5 w-3.5" /> Copiar relatório para debug
               </button>
@@ -384,10 +392,10 @@ export function AdminErrorsTab({
                     onClick={() => void handleStatusChange(selected, st)}
                     className={`cursor-pointer rounded-xl px-3 py-2 text-xs font-bold text-white ${
                       st === 'RESOLVED'
-                        ? 'bg-emerald-600 hover:bg-emerald-700'
+                        ? 'bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500'
                         : st === 'INVESTIGATING'
-                          ? 'bg-amber-600 hover:bg-amber-700'
-                          : 'bg-zinc-600 hover:bg-zinc-700'
+                          ? 'bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-500'
+                          : 'bg-zinc-600 hover:bg-zinc-700 dark:bg-zinc-700 dark:hover:bg-zinc-600'
                     }`}
                   >
                     {st}

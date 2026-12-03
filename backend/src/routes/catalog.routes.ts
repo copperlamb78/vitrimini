@@ -5,6 +5,8 @@ import {
   cancelCardSubscriptionHandler,
   createCardSubscriptionHandler,
   createCatalogHandler,
+  createCategoryHandler,
+  deleteCategoryHandler,
   getCatalogByIdHandler,
   getCatalogByManageTokenHandler,
   getCatalogStatusHandler,
@@ -13,10 +15,12 @@ import {
   mockPayCatalogHandler,
   pixWebhookHandler,
   renewCatalogHandler,
+  reorderCategoriesHandler,
   resolveCatalogTokenHandler,
   syncCardSubscriptionHandler,
   updateCatalogByIdHandler,
   updateCatalogByManageTokenHandler,
+  updateCategoryHandler,
 } from '../controllers/catalog.controller.js';
 import { requireAuth, requireMerchant } from '../middlewares/auth.js';
 import {
@@ -173,6 +177,36 @@ router.put(
   catalogWriteRateLimiter,
   upload.any(),
   updateCatalogByManageTokenHandler
+);
+
+// Categorias por catálogo (Exclusivas de lojista)
+router.post(
+  '/catalogs/:id/categories',
+  requireMerchant,
+  catalogWriteRateLimiter,
+  createCategoryHandler
+);
+
+// PATCH /reorder ANTES de /:categoryId
+router.patch(
+  '/catalogs/:id/categories/reorder',
+  requireMerchant,
+  catalogWriteRateLimiter,
+  reorderCategoriesHandler
+);
+
+router.patch(
+  '/catalogs/:id/categories/:categoryId',
+  requireMerchant,
+  catalogWriteRateLimiter,
+  updateCategoryHandler
+);
+
+router.delete(
+  '/catalogs/:id/categories/:categoryId',
+  requireMerchant,
+  catalogWriteRateLimiter,
+  deleteCategoryHandler
 );
 
 export default router;

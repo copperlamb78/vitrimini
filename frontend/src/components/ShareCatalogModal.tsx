@@ -154,11 +154,11 @@ export function ShareCatalogModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="share-catalog-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs dark:bg-black/75"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xl"
+        className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
@@ -171,7 +171,7 @@ export function ShareCatalogModal({
             </span>
             <h2
               id="share-catalog-title"
-              className="mt-0.5 text-lg font-extrabold text-zinc-900"
+              className="mt-0.5 text-lg font-extrabold text-zinc-900 dark:text-zinc-50"
             >
               Divulgar minha vitrine
             </h2>
@@ -181,15 +181,15 @@ export function ShareCatalogModal({
             type="button"
             onClick={onClose}
             aria-label="Fechar janela"
-            className="cursor-pointer rounded-lg p-1.5 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700"
+            className="cursor-pointer rounded-lg p-1.5 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Cartão prévia do QR Code */}
-        <div className="mt-4 flex flex-col items-center rounded-2xl border border-zinc-200 bg-zinc-50/70 p-5 text-center">
-          <div className="flex h-48 w-48 items-center justify-center rounded-xl border border-zinc-200 bg-white p-2 shadow-2xs">
+        <div className="mt-4 flex flex-col items-center rounded-2xl border border-zinc-200 bg-zinc-50/70 p-5 text-center dark:border-zinc-800 dark:bg-zinc-800/60">
+          <div className="flex h-48 w-48 items-center justify-center rounded-xl border border-zinc-200 bg-white p-3 shadow-2xs dark:border-zinc-700">
             {previewDataUrl ? (
               <img
                 src={previewDataUrl}
@@ -200,16 +200,16 @@ export function ShareCatalogModal({
               <Loader2 className="h-6 w-6 animate-spin text-zinc-400" />
             )}
           </div>
-          <p className="mt-3 max-w-full truncate text-sm font-extrabold text-zinc-900">
+          <p className="mt-3 max-w-full truncate text-sm font-extrabold text-zinc-900 dark:text-zinc-50">
             {storeName}
           </p>
-          <p className="mt-0.5 text-[11px] text-zinc-500">
+          <p className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
             Aponte a câmera para fazer seu pedido
           </p>
         </div>
 
         {/* Link da vitrine + ações */}
-        <div className="mt-4 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-center text-xs font-medium text-zinc-600 select-all">
+        <div className="mt-4 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-center text-xs font-medium text-zinc-600 select-all dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-200">
           {storeLink}
         </div>
 
@@ -232,16 +232,16 @@ export function ShareCatalogModal({
             <button
               type="button"
               onClick={() => void handleCopyLink()}
-              className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs font-bold text-zinc-700 transition hover:bg-zinc-50"
+              className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs font-bold text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800"
             >
               {copied ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-emerald-600" />
+                  <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                   Link copiado!
                 </>
               ) : (
                 <>
-                  <Copy className="h-3.5 w-3.5 text-zinc-500" />
+                  <Copy className="h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" />
                   Copiar link da vitrine
                 </>
               )}

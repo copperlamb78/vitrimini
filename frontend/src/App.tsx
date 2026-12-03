@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { ThemeProvider } from './contexts/ThemeContext';
 import { PageSuspenseSkeleton } from './components/Skeletons';
 import {
   GlobalErrorBoundary,
@@ -148,16 +149,18 @@ export function App() {
   }, []);
 
   return (
-    <GlobalErrorBoundary>
-      <AuthProvider>
-        <BrowserRouter>
-          <ImpersonationBanner />
-          <Suspense fallback={<PageSuspenseSkeleton />}>
-            <AppRoutes />
-          </Suspense>
-        </BrowserRouter>
-      </AuthProvider>
-    </GlobalErrorBoundary>
+    <ThemeProvider>
+      <GlobalErrorBoundary>
+        <AuthProvider>
+          <BrowserRouter>
+            <ImpersonationBanner />
+            <Suspense fallback={<PageSuspenseSkeleton />}>
+              <AppRoutes />
+            </Suspense>
+          </BrowserRouter>
+        </AuthProvider>
+      </GlobalErrorBoundary>
+    </ThemeProvider>
   );
 }
 

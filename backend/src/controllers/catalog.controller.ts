@@ -6,6 +6,8 @@ import {
   cancelCatalogSubscription,
   createCardSubscriptionForCatalog,
   createCatalog,
+  createCatalogCategory,
+  deleteCatalogCategory,
   getCatalogStatus,
   getMyCatalogs,
   getOwnedCatalogDetail,
@@ -14,8 +16,10 @@ import {
   normalizeThemeColor,
   processPixWebhook,
   renewCatalog,
+  reorderCatalogCategories,
   resolveCatalogEditToken,
   syncCatalogSubscriptionForOwner,
+  updateCatalogCategory,
   updateOwnedCatalog,
   ValidatedCatalogUpdatePayload,
 } from '../services/catalog.service.js';
@@ -24,9 +28,13 @@ import {
   brazilianPhoneSchema,
   catalogMetadataSchema,
   createCardSubscriptionSchema,
+  createCategoriesInputSchema,
+  createCategorySchema,
   productInputSchema,
+  reorderCategoriesSchema,
   sanitizePlainText,
   storeAppearanceSchema,
+  updateCategorySchema,
 } from '../utils/validation.js';
 
 const productsArraySchema = z
@@ -229,6 +237,10 @@ export async function createCatalogHandler(
     });
 
     const validatedProducts = productsArraySchema.parse(rawProducts);
+    const rawCategories = parseJsonField<unknown>(req.body.categories, []);
+    const validatedCategories = Array.isArray(rawCategories)
+      ? createCategoriesInputSchema.parse(rawCategories)
+      : [];
     const files = (req.files as Express.Multer.File[]) || [];
 
     const deferPayment =
@@ -238,6 +250,7 @@ export async function createCatalogHandler(
       userId: req.user!.id,
       userEmail: req.user!.email,
       meta,
+      validatedCategories,
       validatedProducts,
       planCode: req.body.planCode,
       couponCode:
@@ -605,6 +618,85 @@ export async function updateCatalogByManageTokenHandler(
     });
 
     res.json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function createCategoryHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const catalogId = uuidParamSchema.parse(req.params.id);
+    const parsed = createCategorySchema.parse(req.body || {});
+    const created = await createCatalogCategory({
+      catalogId,
+      userId: req.user!.id,
+      name: parsed.name,
+    });
+    res.status(201).json(created);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function updateCategoryHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const catalogId = uuidParamSchema.parse(req.params.id);
+    const categoryId = uuidParamSchema.parse(req.params.categoryId);
+    const parsed = updateCategorySchema.parse(req.body || {});
+    const updated = await updateCatalogCategory({
+      catalogId,
+      categoryId,
+      userId: req.user!.id,
+      name: parsed.name,
+      orderIndex: parsed.orderIndex,
+    });
+    res.json(updated);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function reorderCategoriesHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const catalogId = uuidParamSchema.parse(req.params.id);
+    const parsed = reorderCategoriesSchema.parse(req.body || {});
+    const reordered = await reorderCatalogCategories({
+      catalogId,
+      userId: req.user!.id,
+      orderedIds: parsed.orderedIds,
+    });
+    res.json({ categories: reordered });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function deleteCategoryHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const catalogId = uuidParamSchema.parse(req.params.id);
+    const categoryId = uuidParamSchema.parse(req.params.categoryId);
+    await deleteCatalogCategory({
+      catalogId,
+      categoryId,
+      userId: req.user!.id,
+    });
+    res.json({ ok: true });
   } catch (error) {
     next(error);
   }

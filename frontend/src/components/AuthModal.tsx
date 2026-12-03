@@ -22,7 +22,7 @@ import {
   phoneToDDI,
 } from '../utils/format';
 import type { AuthResponse } from '../types/catalog';
-import logoVitriMini from '../assets/logo-vitrimini.png';
+import { BrandLogo } from './BrandLogo';
 
 interface AuthModalProps {
   initialTab?: 'register' | 'login';
@@ -153,28 +153,27 @@ export function AuthModal({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-xs dark:bg-black/75"
     >
-      <div className="relative my-auto w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+      <div className="relative my-auto w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900">
         <button
           type="button"
           onClick={onClose}
           aria-label="Fechar"
-          className="absolute right-4 top-4 rounded-full p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
+          className="absolute right-4 top-4 rounded-full p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
         >
           <X className="h-5 w-5" />
         </button>
 
         <div className="text-center">
-          <img
-            src={logoVitriMini}
+          <BrandLogo
             alt="Logo da VitriMini"
             className="mx-auto mb-3 h-8 w-auto object-contain"
           />
-          <h2 className="text-lg font-extrabold text-zinc-900">
+          <h2 className="text-lg font-extrabold text-zinc-900 dark:text-zinc-50">
             {tab === 'forgot' ? 'Recuperar senha' : headline}
           </h2>
-          <p className="mt-1 text-xs leading-relaxed text-zinc-500">
+          <p className="mt-1 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
             {tab === 'forgot'
               ? 'Informe seu e-mail cadastrado para receber o link de redefinição.'
               : subheadline}
@@ -184,12 +183,12 @@ export function AuthModal({
         {tab === 'forgot' ? (
           resetSent ? (
             <div className="mt-5 space-y-4">
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-center">
-                <CheckCircle2 className="mx-auto h-6 w-6 text-emerald-600" />
-                <p className="mt-2 text-xs font-bold text-emerald-900">
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-center dark:border-emerald-500/30 dark:bg-emerald-950/35">
+                <CheckCircle2 className="mx-auto h-6 w-6 text-emerald-600 dark:text-emerald-400" />
+                <p className="mt-2 text-xs font-bold text-emerald-900 dark:text-emerald-300">
                   Verifique seu e-mail
                 </p>
-                <p className="mt-1 text-xs leading-relaxed text-emerald-800">
+                <p className="mt-1 text-xs leading-relaxed text-emerald-800 dark:text-zinc-200">
                   Se o endereço <strong>{normalizeEmailInput(email)}</strong> estiver cadastrado, enviamos um link válido por 30 minutos para criar uma nova senha.
                 </p>
               </div>
@@ -200,7 +199,7 @@ export function AuthModal({
                   setTab('login');
                   setError(null);
                 }}
-                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-3 text-xs font-bold text-white transition hover:bg-zinc-800"
+                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-3 text-xs font-bold text-white transition hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 Voltar para entrar
@@ -209,7 +208,7 @@ export function AuthModal({
           ) : (
             <form onSubmit={handleSubmit} className="mt-5 space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-zinc-700">
+                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                   E-mail cadastrado *
                 </label>
                 <input
@@ -224,21 +223,21 @@ export function AuthModal({
                     setEmailTouched(true);
                   }}
                   placeholder="seuemail@exemplo.com"
-                  className={`mt-1 w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none ${
+                  className={`mt-1 w-full rounded-xl border px-3.5 py-2.5 text-sm text-zinc-900 outline-none placeholder:text-zinc-400 dark:text-zinc-100 dark:placeholder:text-zinc-500 ${
                     emailInvalid
-                      ? 'border-red-500 bg-red-50/40 focus:border-red-600'
-                      : 'border-zinc-300 focus:border-rose-600'
+                      ? 'border-red-500 bg-red-50/40 focus:border-red-600 dark:border-red-500/70 dark:bg-red-950/30 dark:focus:border-red-400'
+                      : 'border-zinc-300 bg-white focus:border-rose-600 dark:border-zinc-700 dark:bg-zinc-800/80 dark:focus:border-rose-500'
                   }`}
                 />
                 {emailInvalid && (
-                  <p className="mt-1 text-[11px] font-medium text-red-600">
+                  <p className="mt-1 text-[11px] font-medium text-red-600 dark:text-red-400">
                     Formato de e-mail inválido (ex: nome@email.com).
                   </p>
                 )}
               </div>
 
               {error && (
-                <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
+                <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700 dark:border-red-500/30 dark:bg-red-950/35 dark:text-red-300">
                   {error}
                 </div>
               )}
@@ -264,7 +263,7 @@ export function AuthModal({
                   setTab('login');
                   setError(null);
                 }}
-                className="flex w-full items-center justify-center gap-1.5 py-1 text-xs font-semibold text-zinc-500 hover:text-zinc-800"
+                className="flex w-full items-center justify-center gap-1.5 py-1 text-xs font-semibold text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 Voltar para entrar
@@ -274,7 +273,7 @@ export function AuthModal({
         ) : (
           <>
             {/* Abas Criar Conta / Entrar */}
-            <div className="mt-5 grid grid-cols-2 gap-1.5 rounded-xl bg-zinc-100 p-1">
+            <div className="mt-5 grid grid-cols-2 gap-1.5 rounded-xl bg-zinc-100 p-1 dark:bg-zinc-800/80">
               <button
                 type="button"
                 onClick={() => {
@@ -283,8 +282,8 @@ export function AuthModal({
                 }}
                 className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition ${
                   tab === 'register'
-                    ? 'bg-white text-zinc-900 shadow-xs'
-                    : 'text-zinc-500 hover:text-zinc-800'
+                    ? 'bg-white text-zinc-900 shadow-xs dark:bg-zinc-700 dark:text-zinc-50'
+                    : 'text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200'
                 }`}
               >
                 <UserPlus className="h-3.5 w-3.5" />
@@ -298,8 +297,8 @@ export function AuthModal({
                 }}
                 className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition ${
                   tab === 'login'
-                    ? 'bg-white text-zinc-900 shadow-xs'
-                    : 'text-zinc-500 hover:text-zinc-800'
+                    ? 'bg-white text-zinc-900 shadow-xs dark:bg-zinc-700 dark:text-zinc-50'
+                    : 'text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200'
                 }`}
               >
                 <LogIn className="h-3.5 w-3.5" />
@@ -310,7 +309,7 @@ export function AuthModal({
             <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
               {tab === 'register' && (
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-700">
+                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                     Nome *
                   </label>
                   <input
@@ -319,13 +318,13 @@ export function AuthModal({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Ex: Maria Oliveira"
-                    className="mt-1 w-full rounded-xl border border-zinc-300 px-3.5 py-2.5 text-sm outline-none focus:border-rose-600"
+                    className="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-rose-600 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-rose-500"
                   />
                 </div>
               )}
 
               <div>
-                <label className="block text-xs font-semibold text-zinc-700">
+                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                   E-mail *
                 </label>
                 <input
@@ -340,14 +339,14 @@ export function AuthModal({
                     setEmailTouched(true);
                   }}
                   placeholder="seuemail@exemplo.com"
-                  className={`mt-1 w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none ${
+                  className={`mt-1 w-full rounded-xl border px-3.5 py-2.5 text-sm text-zinc-900 outline-none placeholder:text-zinc-400 dark:text-zinc-100 dark:placeholder:text-zinc-500 ${
                     emailInvalid
-                      ? 'border-red-500 bg-red-50/40 focus:border-red-600'
-                      : 'border-zinc-300 focus:border-rose-600'
+                      ? 'border-red-500 bg-red-50/40 focus:border-red-600 dark:border-red-500/70 dark:bg-red-950/30 dark:focus:border-red-400'
+                      : 'border-zinc-300 bg-white focus:border-rose-600 dark:border-zinc-700 dark:bg-zinc-800/80 dark:focus:border-rose-500'
                   }`}
                 />
                 {emailInvalid && (
-                  <p className="mt-1 text-[11px] font-medium text-red-600">
+                  <p className="mt-1 text-[11px] font-medium text-red-600 dark:text-red-400">
                     Formato de e-mail inválido (ex: nome@email.com).
                   </p>
                 )}
@@ -355,7 +354,7 @@ export function AuthModal({
 
               {tab === 'register' && (
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-700">
+                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                     WhatsApp (com DDD) *
                   </label>
                   <input
@@ -369,14 +368,14 @@ export function AuthModal({
                     }
                     onBlur={() => setPhoneTouched(true)}
                     placeholder="(75) 99999-9999"
-                    className={`mt-1 w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none ${
+                    className={`mt-1 w-full rounded-xl border px-3.5 py-2.5 text-sm text-zinc-900 outline-none placeholder:text-zinc-400 dark:text-zinc-100 dark:placeholder:text-zinc-500 ${
                       phoneInvalid
-                        ? 'border-red-500 bg-red-50/40 focus:border-red-600'
-                        : 'border-zinc-300 focus:border-rose-600'
+                        ? 'border-red-500 bg-red-50/40 focus:border-red-600 dark:border-red-500/70 dark:bg-red-950/30 dark:focus:border-red-400'
+                        : 'border-zinc-300 bg-white focus:border-rose-600 dark:border-zinc-700 dark:bg-zinc-800/80 dark:focus:border-rose-500'
                     }`}
                   />
                   {phoneInvalid && (
-                    <p className="mt-1 text-[11px] font-medium text-red-600">
+                    <p className="mt-1 text-[11px] font-medium text-red-600 dark:text-red-400">
                       Informe DDD + número válido com 10 ou 11 dígitos.
                     </p>
                   )}
@@ -385,7 +384,7 @@ export function AuthModal({
 
               <div>
                 <div className="flex items-center justify-between">
-                  <label className="block text-xs font-semibold text-zinc-700">
+                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                     Senha *
                   </label>
                   {tab === 'login' && (
@@ -396,7 +395,7 @@ export function AuthModal({
                         setResetSent(false);
                         setError(null);
                       }}
-                      className="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:underline"
+                      className="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:underline dark:text-rose-400 dark:hover:text-rose-300"
                     >
                       Esqueci minha senha
                     </button>
@@ -410,13 +409,13 @@ export function AuthModal({
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Mínimo 6 caracteres"
-                    className="w-full rounded-xl border border-zinc-300 py-2.5 pl-3.5 pr-10 text-sm outline-none focus:border-rose-600"
+                    className="w-full rounded-xl border border-zinc-300 bg-white py-2.5 pl-3.5 pr-10 text-sm text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-rose-600 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-rose-500"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label="Mostrar ou ocultar senha"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
                   >
                     {showPassword ? (
                       <EyeOff className="h-4 w-4" />
@@ -428,12 +427,12 @@ export function AuthModal({
               </div>
 
               {tab === 'register' && (
-                <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-stone-200 bg-stone-50/70 p-3 text-xs leading-relaxed text-stone-600">
+                <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-zinc-200 bg-zinc-50/70 p-3 text-xs leading-relaxed text-zinc-600 dark:border-zinc-800 dark:bg-zinc-800/60 dark:text-zinc-300">
                   <input
                     type="checkbox"
                     checked={acceptTerms}
                     onChange={(e) => setAcceptTerms(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-stone-300 text-rose-600 focus:ring-rose-500"
+                    className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-zinc-300 text-rose-600 focus:ring-rose-500 dark:border-zinc-600 dark:bg-zinc-800"
                   />
                   <span>
                     Li e aceito os{' '}
@@ -441,7 +440,7 @@ export function AuthModal({
                       href="/termos"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-semibold text-rose-600 underline hover:text-rose-700"
+                      className="font-semibold text-rose-600 underline hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300"
                     >
                       Termos de Uso
                     </a>{' '}
@@ -450,7 +449,7 @@ export function AuthModal({
                       href="/privacidade"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-semibold text-rose-600 underline hover:text-rose-700"
+                      className="font-semibold text-rose-600 underline hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300"
                     >
                       Política de Privacidade
                     </a>{' '}
@@ -460,7 +459,7 @@ export function AuthModal({
               )}
 
               {error && (
-                <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
+                <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700 dark:border-red-500/30 dark:bg-red-950/35 dark:text-red-300">
                   {error}
                 </div>
               )}

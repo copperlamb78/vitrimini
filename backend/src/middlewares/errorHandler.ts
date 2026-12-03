@@ -6,12 +6,21 @@ import { captureSystemError } from '../services/errorLog.service.js';
 export class AppError extends Error {
   public readonly statusCode: number;
   public readonly userMessage: string;
+  public readonly code?: string;
+  public readonly meta?: Record<string, unknown>;
 
-  constructor(statusCode: number, userMessage: string) {
+  constructor(
+    statusCode: number,
+    userMessage: string,
+    code?: string,
+    meta?: Record<string, unknown>
+  ) {
     super(userMessage);
     this.name = 'AppError';
     this.statusCode = statusCode;
     this.userMessage = userMessage;
+    this.code = code;
+    this.meta = meta;
   }
 }
 
@@ -71,7 +80,11 @@ export function errorHandler(
 
   // 1. Erros intencionais e seguros da aplicação
   if (err instanceof AppError) {
-    res.status(err.statusCode).json({ error: err.userMessage });
+    res.status(err.statusCode).json({
+      error: err.userMessage,
+      ...(err.code ? { code: err.code } : {}),
+      ...(err.meta ?? {}),
+    });
     return;
   }
 

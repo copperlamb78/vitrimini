@@ -95,7 +95,7 @@ export const LEGAL_DOCS: Record<'terms' | 'privacy', LegalDocument> = {
         bullets: [
           {
             boldPrefix: 'Planos vigentes:',
-            text: 'A VitriMini oferece os planos Essencial Mensal (R$ 9,90/mês), Pro Mensal (R$ 14,90/mês) e Pro Anual (R$ 149,00/ano), cujas funcionalidades e limites constam na tela de contratação.',
+            text: 'O VitriMini oferece os planos Essencial Mensal (R$ 9,90/mês, com integração Mercado Pago e limite de até 20 produtos e 3 categorias), Pro Mensal (R$ 14,90/mês) e Pro Anual (R$ 149,00/ano), ambos com produtos e categorias ilimitados e VitriLink, conforme descrito na tela de contratação.',
           },
           {
             boldPrefix: 'Regra de renovação por aniversário no calendário:',
@@ -141,7 +141,7 @@ export const LEGAL_DOCS: Record<'terms' | 'privacy', LegalDocument> = {
         number: '7',
         title: 'Relação Lojista-Comprador, 0% de Comissão e Mercado Pago',
         paragraphs: [
-          'A VitriMini cobra 0% (zero por cento) de comissão sobre as vendas realizadas nas vitrines. Os pagamentos efetuados pelos Compradores finais — seja diretamente na chave Pix informada pelo Lojista ou por meio da conta Mercado Pago conectada via OAuth no Plano Pro — são creditados 100% diretamente na conta do Lojista, sem transitar pela VitriMini.',
+          'O VitriMini cobra 0% (zero por cento) de comissão sobre as vendas realizadas nas vitrines. Os pagamentos efetuados pelos Compradores finais — seja diretamente na chave Pix informada pelo Lojista ou por meio da conta Mercado Pago conectada via OAuth — são creditados 100% diretamente na conta do Lojista, sem transitar pelo VitriMini.',
           'Em razão disso, eventuais estornos, cancelamentos de compra e contestações (chargebacks) ocorrem integralmente na conta do Lojista. A VitriMini não participa da fabricação, estoque, qualidade, higiene, entrega, emissão de notas fiscais ou tributação dos itens anunciados pelo Lojista; contudo, em observância ao art. 51 do CDC, responde normalmente pelo funcionamento técnico da plataforma e pela segurança dos dados sob sua custódia nos termos da legislação brasileira.',
         ],
       },
@@ -306,7 +306,7 @@ export const LEGAL_DOCS: Record<'terms' | 'privacy', LegalDocument> = {
             ],
             [
               'Mercado Pago',
-              'Processamento de pagamentos e integração OAuth das vitrines Pro',
+              'Processamento de pagamentos e integração OAuth das vitrines ativas',
               'Infraestrutura regional/global conforme termos do intermediador',
             ],
             [

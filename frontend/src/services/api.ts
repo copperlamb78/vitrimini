@@ -8,6 +8,7 @@ import type {
   CatalogAnalytics,
   CatalogPlanCode,
   CatalogStatusResponse,
+  Category,
   CreateCardSubscriptionResponse,
   CreateCatalogResponse,
   CreateOrderResponse,
@@ -203,6 +204,36 @@ function getAuthHeaders(tokenOverride?: string): Record<string, string> {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
+export class ApiError extends Error {
+  public readonly code?: string;
+  public readonly limit?: number;
+  public readonly current?: number;
+
+  constructor(
+    message: string,
+    meta?: { code?: string; limit?: number; current?: number }
+  ) {
+    super(message);
+    this.name = 'ApiError';
+    this.code = meta?.code;
+    this.limit = meta?.limit;
+    this.current = meta?.current;
+  }
+}
+
+export function getApiErrorCode(err: unknown): string | undefined {
+  if (err instanceof ApiError) return err.code;
+  if (
+    typeof err === 'object' &&
+    err !== null &&
+    'code' in err &&
+    typeof (err as { code?: unknown }).code === 'string'
+  ) {
+    return (err as { code: string }).code;
+  }
+  return undefined;
+}
+
 async function resolveSessionTokenForRequest(): Promise<string | undefined> {
   if (typeof window === 'undefined') return undefined;
   const currentToken = getAccessToken();
@@ -276,7 +307,15 @@ async function safeRequest<T>(
       data && typeof data === 'object' && 'error' in data
         ? String((data as { error?: unknown }).error || '')
         : '';
-    throw new Error(getSafeErrorMessage(serverMessage, fallbackMessage));
+    const errObj =
+      data && typeof data === 'object'
+        ? (data as { code?: unknown; limit?: unknown; current?: unknown })
+        : null;
+    throw new ApiError(getSafeErrorMessage(serverMessage, fallbackMessage), {
+      code: typeof errObj?.code === 'string' ? errObj.code : undefined,
+      limit: typeof errObj?.limit === 'number' ? errObj.limit : undefined,
+      current: typeof errObj?.current === 'number' ? errObj.current : undefined,
+    });
   }
 
   if (data === null) {
@@ -638,6 +677,67 @@ export async function updateCatalogById(
       body: formData,
     },
     'Não foi possível salvar suas alterações agora. Verifique sua conexão e tente novamente.'
+  );
+}
+
+// Categories API
+export async function createCatalogCategory(
+  catalogId: string,
+  name: string
+): Promise<Category> {
+  return safeRequest<Category>(
+    `${API_BASE_URL}/api/catalogs/${encodeURIComponent(catalogId)}/categories`,
+    {
+      method: 'POST',
+      headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name }),
+    },
+    'Não foi possível criar a categoria agora.'
+  );
+}
+
+export async function updateCatalogCategory(
+  catalogId: string,
+  categoryId: string,
+  payload: { name?: string; orderIndex?: number }
+): Promise<Category> {
+  return safeRequest<Category>(
+    `${API_BASE_URL}/api/catalogs/${encodeURIComponent(catalogId)}/categories/${encodeURIComponent(categoryId)}`,
+    {
+      method: 'PATCH',
+      headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    },
+    'Não foi possível atualizar a categoria agora.'
+  );
+}
+
+export async function reorderCatalogCategories(
+  catalogId: string,
+  orderedIds: string[]
+): Promise<{ categories: Category[] }> {
+  return safeRequest<{ categories: Category[] }>(
+    `${API_BASE_URL}/api/catalogs/${encodeURIComponent(catalogId)}/categories/reorder`,
+    {
+      method: 'PATCH',
+      headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ orderedIds }),
+    },
+    'Não foi possível reordenar as categorias agora.'
+  );
+}
+
+export async function deleteCatalogCategory(
+  catalogId: string,
+  categoryId: string
+): Promise<{ ok: boolean }> {
+  return safeRequest<{ ok: boolean }>(
+    `${API_BASE_URL}/api/catalogs/${encodeURIComponent(catalogId)}/categories/${encodeURIComponent(categoryId)}`,
+    {
+      method: 'DELETE',
+      headers: getAuthHeaders(),
+    },
+    'Não foi possível excluir a categoria agora.'
   );
 }
 

@@ -154,6 +154,7 @@ model Catalog {
   updatedAt                 DateTime         @updatedAt
 
   products          Product[]
+  categories        Category[]
   payments          CatalogPayment[]
   orders            Order[]
   couponRedemptions PromoCouponRedemption[]
@@ -165,10 +166,27 @@ model Catalog {
   @@index([mpPreapprovalId])
 }
 
+model Category {
+  id         String    @id @default(uuid())
+  catalogId  String
+  catalog    Catalog   @relation(fields: [catalogId], references: [id], onDelete: Cascade)
+  name       String
+  orderIndex Int       @default(0)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  products   Product[]
+
+  @@unique([catalogId, name])
+  @@index([catalogId, orderIndex])
+}
+
 model Product {
   id          String      @id @default(uuid())
   catalogId   String
   catalog     Catalog     @relation(fields: [catalogId], references: [id], onDelete: Cascade)
+  categoryId  String?
+  category    Category?   @relation(fields: [categoryId], references: [id], onDelete: SetNull)
 
   name        String
   description String?
@@ -180,6 +198,7 @@ model Product {
   orderItems  OrderItem[]
 
   @@index([catalogId, available])
+  @@index([catalogId, categoryId, orderIndex])
 }
 
 model CatalogPayment {

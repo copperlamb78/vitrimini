@@ -399,9 +399,9 @@ export function BioLinksTab({
     bannerPreviewUrl || resolveImageUrl(config.bannerUrl) || null;
 
   const phonePreviewNode = (
-    <div className="mx-auto w-full max-w-[340px] overflow-hidden rounded-[2.5rem] border-[8px] border-zinc-900 bg-zinc-50 shadow-2xl">
-      <div className="flex justify-center bg-zinc-900 pb-2 pt-1">
-        <div className="h-4 w-24 rounded-full bg-zinc-800" />
+    <div className="mx-auto w-full max-w-[340px] overflow-hidden rounded-[2.5rem] border-[8px] border-zinc-900 bg-zinc-50 shadow-2xl dark:border-zinc-800 dark:bg-zinc-950">
+      <div className="flex justify-center bg-zinc-900 pb-2 pt-1 dark:bg-zinc-800">
+        <div className="h-4 w-24 rounded-full bg-zinc-800 dark:bg-zinc-950" />
       </div>
       <div className="h-[560px] overflow-y-auto">
         <VitriLinkRenderer
@@ -430,7 +430,7 @@ export function BioLinksTab({
             <button
               type="button"
               onClick={() => setMobilePreviewOpen(true)}
-              className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-4 py-2 text-xs font-bold text-zinc-800 shadow-2xs transition hover:bg-zinc-50"
+              className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-4 py-2 text-xs font-bold text-zinc-800 shadow-2xs transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
             >
               <Eye className="h-4 w-4" />
               Prévia do VitriLink
@@ -438,12 +438,14 @@ export function BioLinksTab({
           </div>
 
           {!hasProAccess && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-indigo-50 p-4 text-sm text-indigo-950 dark:border-indigo-500/30 dark:bg-indigo-950/35 dark:text-indigo-200">
               <div className="flex items-start gap-2.5">
-                <Crown className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+                <Crown className="mt-0.5 h-5 w-5 shrink-0 text-indigo-600 dark:text-indigo-400" />
                 <div>
-                  <p className="font-bold">Recurso exclusivo do Plano Pro</p>
-                  <p className="mt-0.5 text-xs text-amber-800">
+                  <p className="font-bold text-indigo-950 dark:text-indigo-100">
+                    Recurso exclusivo do Plano Pro
+                  </p>
+                  <p className="mt-0.5 text-xs text-indigo-800 dark:text-indigo-300">
                     Você pode montar e testar o visual do seu VitriLink aqui no
                     simulador livremente. Para publicar o endereço na sua bio,
                     faça o upgrade para o Plano Pro.
@@ -453,7 +455,7 @@ export function BioLinksTab({
               <button
                 type="button"
                 onClick={onRequestUpgrade}
-                className="min-h-[44px] cursor-pointer rounded-xl bg-amber-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-amber-700"
+                className="min-h-[44px] cursor-pointer rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400"
               >
                 Conhecer Plano Pro
               </button>
@@ -461,27 +463,27 @@ export function BioLinksTab({
           )}
 
           {error && (
-            <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-700">
+            <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-700 dark:border-rose-500/30 dark:bg-rose-950/30 dark:text-rose-300">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           {savedNotice && (
-            <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-800">
+            <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-950/35 dark:text-emerald-300">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
               <span>VitriLink salvo com sucesso!</span>
             </div>
           )}
 
           {/* Card Link Público + Ativação */}
-          <div className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-5 shadow-2xs">
+          <div className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-5 shadow-2xs dark:border-zinc-800 dark:bg-zinc-900">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-base font-extrabold text-zinc-900">
+                <h2 className="text-base font-extrabold text-zinc-900 dark:text-zinc-50">
                   VitriLink
                 </h2>
-                <p className="text-xs text-zinc-500">
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">
                   Sua página de links conectada diretamente à sua vitrine.
                 </p>
               </div>
@@ -494,20 +496,20 @@ export function BioLinksTab({
                   backgroundColor: config.enabled ? accentColor : undefined,
                 }}
                 className={`relative inline-flex h-8 w-14 shrink-0 cursor-pointer items-center rounded-full transition ${
-                  config.enabled ? '' : 'bg-zinc-300'
+                  config.enabled ? '' : 'bg-zinc-300 dark:bg-zinc-700'
                 }`}
                 aria-label="Ativar VitriLink"
               >
                 <span
-                  className={`inline-block h-6 w-6 transform rounded-full bg-white shadow-xs transition ${
+                  className={`inline-block h-6 w-6 transform rounded-full bg-white shadow-xs transition dark:bg-zinc-100 ${
                     config.enabled ? 'translate-x-7' : 'translate-x-1'
                   }`}
                 />
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5">
-              <div className="flex min-w-0 items-center gap-2 text-xs font-semibold text-zinc-700">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 dark:border-zinc-700 dark:bg-zinc-800/80">
+              <div className="flex min-w-0 items-center gap-2 text-xs font-semibold text-zinc-700 dark:text-zinc-200">
                 <Link2 className="h-4 w-4 shrink-0 text-zinc-400" />
                 <span className="truncate">{publicLinksUrl}</span>
               </div>
@@ -515,11 +517,11 @@ export function BioLinksTab({
                 <button
                   type="button"
                   onClick={handleCopyPublicUrl}
-                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-bold text-zinc-800 transition hover:bg-zinc-100"
+                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-bold text-zinc-800 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-700"
                 >
                   {copiedUrl ? (
                     <>
-                      <Check className="h-3.5 w-3.5 text-emerald-600" />
+                      <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                       Copiado!
                     </>
                   ) : (
@@ -534,7 +536,7 @@ export function BioLinksTab({
                     href={`/${slug}/links`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-bold text-zinc-800 transition hover:bg-zinc-100"
+                    className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-bold text-zinc-800 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-700"
                   >
                     <ExternalLink className="h-3.5 w-3.5" />
                     Abrir
@@ -558,12 +560,12 @@ export function BioLinksTab({
           >
             <div className="space-y-5">
               {/* Toggle Usar visual da Vitrine */}
-              <label className="flex min-h-[44px] cursor-pointer items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-zinc-50 p-3.5">
+              <label className="flex min-h-[44px] cursor-pointer items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-zinc-50 p-3.5 dark:border-zinc-800 dark:bg-zinc-800/60">
                 <div>
-                  <p className="text-xs font-bold text-zinc-900">
+                  <p className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                     Usar visual da Vitrine
                   </p>
-                  <p className="text-[11px] text-zinc-500">
+                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
                     Mantém fundo, botões e estilo iguais aos da sua vitrine
                     automaticamente.
                   </p>
@@ -583,33 +585,33 @@ export function BioLinksTab({
               </label>
 
               {inheritStoreTheme ? (
-                <div className="rounded-xl border border-zinc-200 bg-white p-3.5">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
+                <div className="rounded-xl border border-zinc-200 bg-white p-3.5 dark:border-zinc-800 dark:bg-zinc-950/60">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
                     Visual herdado da Vitrine
                   </p>
-                  <div className="mt-2.5 flex flex-wrap items-center gap-3 text-xs text-zinc-700">
-                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-100 px-2.5 py-1.5 font-medium">
+                  <div className="mt-2.5 flex flex-wrap items-center gap-3 text-xs text-zinc-700 dark:text-zinc-200">
+                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-100 px-2.5 py-1.5 font-medium dark:bg-zinc-800">
                       <span
-                        className="h-3.5 w-3.5 rounded-full border border-zinc-300"
+                        className="h-3.5 w-3.5 rounded-full border border-zinc-300 dark:border-zinc-600"
                         style={{ backgroundColor: resolvedStore.bgColor }}
                       />
                       Fundo
                     </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-100 px-2.5 py-1.5 font-medium">
+                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-100 px-2.5 py-1.5 font-medium dark:bg-zinc-800">
                       <span
-                        className="h-3.5 w-3.5 rounded-full border border-black/10"
+                        className="h-3.5 w-3.5 rounded-full border border-black/10 dark:border-white/20"
                         style={{ backgroundColor: resolvedStore.primaryColor }}
                       />
                       Botões: {SHAPE_LABELS[resolvedStore.buttonShape]} ·{' '}
                       {FILL_LABELS[resolvedStore.buttonFill]}
                     </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-100 px-2.5 py-1.5 font-medium">
+                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-100 px-2.5 py-1.5 font-medium dark:bg-zinc-800">
                       Estilo: {NICHE_LABELS[resolvedStore.nichePreset]}
                     </span>
                   </div>
                 </div>
               ) : (
-                <div className="rounded-xl border border-zinc-200 bg-zinc-50/50 p-4">
+                <div className="rounded-xl border border-zinc-200 bg-zinc-50/50 p-4 dark:border-zinc-800 dark:bg-zinc-950/50">
                   <AppearanceControls
                     value={customAppearanceValue}
                     onChange={(next) =>
@@ -628,7 +630,7 @@ export function BioLinksTab({
 
               {/* Banner de Capa */}
               <div className="space-y-3">
-                <h4 className="text-xs font-extrabold text-zinc-900">
+                <h4 className="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                   Banner de Capa
                 </h4>
                 <div className="grid grid-cols-3 gap-2.5">
@@ -649,13 +651,13 @@ export function BioLinksTab({
                         className={`min-h-[44px] cursor-pointer rounded-xl border p-3 text-left transition ${
                           selected
                             ? 'shadow-2xs'
-                            : 'border-zinc-200 bg-white hover:border-zinc-300'
+                            : 'border-zinc-200 bg-white hover:border-zinc-300 dark:border-zinc-700 dark:bg-zinc-800/80 dark:hover:border-zinc-600'
                         }`}
                       >
-                        <p className="text-xs font-bold text-zinc-900">
+                        <p className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                           {opt.label}
                         </p>
-                        <p className="mt-0.5 text-[10px] text-zinc-500">
+                        <p className="mt-0.5 text-[10px] text-zinc-500 dark:text-zinc-400">
                           {opt.desc}
                         </p>
                       </button>
@@ -664,26 +666,26 @@ export function BioLinksTab({
                 </div>
 
                 {(config.bannerStyle || 'none') === 'image' && (
-                  <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3.5">
+                  <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3.5 dark:border-zinc-800 dark:bg-zinc-800/50">
                     {currentBannerPreview ? (
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="flex items-center gap-3">
                           <img
                             src={currentBannerPreview}
                             alt="Prévia da capa"
-                            className="h-14 w-24 rounded-lg border border-zinc-200 object-cover"
+                            className="h-14 w-24 rounded-lg border border-zinc-200 object-cover dark:border-zinc-700"
                           />
                           <div>
-                            <p className="text-xs font-bold text-zinc-800">
+                            <p className="text-xs font-bold text-zinc-800 dark:text-zinc-100">
                               Imagem de capa selecionada
                             </p>
-                            <p className="text-[11px] text-zinc-500">
+                            <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
                               Otimizada automaticamente para carregar rápido.
                             </p>
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
-                          <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-bold text-zinc-800 transition hover:bg-zinc-100">
+                          <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-bold text-zinc-800 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800">
                             <ImagePlus className="h-3.5 w-3.5" />
                             Trocar imagem
                             <input
@@ -701,7 +703,7 @@ export function BioLinksTab({
                           <button
                             type="button"
                             onClick={handleRemoveBannerImage}
-                            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-bold text-red-600 transition hover:bg-red-50"
+                            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-bold text-red-600 transition hover:bg-red-50 dark:border-rose-500/30 dark:bg-rose-950/30 dark:text-rose-300 dark:hover:bg-rose-950/50"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                             Remover
@@ -709,12 +711,12 @@ export function BioLinksTab({
                         </div>
                       </div>
                     ) : (
-                      <label className="flex min-h-[88px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-zinc-300 bg-white p-4 text-center transition hover:border-zinc-400">
+                      <label className="flex min-h-[88px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-zinc-300 bg-white p-4 text-center transition hover:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-800/80 dark:hover:border-zinc-500">
                         <ImagePlus className="h-5 w-5 text-zinc-400" />
-                        <span className="text-xs font-bold text-zinc-800">
+                        <span className="text-xs font-bold text-zinc-800 dark:text-zinc-100">
                           Enviar imagem de capa
                         </span>
-                        <span className="text-[11px] text-zinc-500">
+                        <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
                           Recomendado: foto horizontal da sua loja ou produtos
                         </span>
                         <input
@@ -747,12 +749,12 @@ export function BioLinksTab({
             onToggle={() => toggleSection('storefront')}
           >
             <div className="space-y-4">
-              <label className="flex min-h-[44px] cursor-pointer items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-zinc-50 p-3.5">
+              <label className="flex min-h-[44px] cursor-pointer items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-zinc-50 p-3.5 dark:border-zinc-800 dark:bg-zinc-800/60">
                 <div>
-                  <p className="text-xs font-bold text-zinc-900">
+                  <p className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                     Exibir até 3 produtos em destaque no card da vitrine
                   </p>
-                  <p className="text-[11px] text-zinc-500">
+                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
                     Mostra miniaturas com preço dentro do botão principal da
                     vitrine.
                   </p>
@@ -772,12 +774,12 @@ export function BioLinksTab({
               </label>
 
               <div>
-                <h4 className="mb-2 text-xs font-extrabold text-zinc-900">
+                <h4 className="mb-2 text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
                   Barra de redes sociais (opcional)
                 </h4>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div>
-                    <label className="text-[11px] font-semibold text-zinc-600">
+                    <label className="text-[11px] font-semibold text-zinc-600 dark:text-zinc-300">
                       Instagram (@ ou link)
                     </label>
                     <input
@@ -793,11 +795,11 @@ export function BioLinksTab({
                         }))
                       }
                       placeholder="@sualoja"
-                      className="mt-1 min-h-[44px] w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs focus:border-zinc-900 focus:outline-none"
+                      className="mt-1 min-h-[44px] w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-400"
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] font-semibold text-zinc-600">
+                    <label className="text-[11px] font-semibold text-zinc-600 dark:text-zinc-300">
                       TikTok (@ ou link)
                     </label>
                     <input
@@ -810,11 +812,11 @@ export function BioLinksTab({
                         }))
                       }
                       placeholder="@sualoja"
-                      className="mt-1 min-h-[44px] w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs focus:border-zinc-900 focus:outline-none"
+                      className="mt-1 min-h-[44px] w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-400"
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] font-semibold text-zinc-600">
+                    <label className="text-[11px] font-semibold text-zinc-600 dark:text-zinc-300">
                       WhatsApp (DDD + número)
                     </label>
                     <input
@@ -830,7 +832,7 @@ export function BioLinksTab({
                         }))
                       }
                       placeholder="75999999999"
-                      className="mt-1 min-h-[44px] w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs focus:border-zinc-900 focus:outline-none"
+                      className="mt-1 min-h-[44px] w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-400"
                     />
                   </div>
                 </div>
@@ -848,14 +850,14 @@ export function BioLinksTab({
           >
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-[11px] text-zinc-500">
+                <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
                   Adicione links para WhatsApp, grupo VIP, localização ou redes.
                 </p>
                 <button
                   type="button"
                   onClick={handleAddLink}
                   disabled={config.links.length >= 8}
-                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs font-bold text-zinc-800 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs font-bold text-zinc-800 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-100 dark:hover:bg-zinc-800"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   Adicionar link
@@ -863,7 +865,7 @@ export function BioLinksTab({
               </div>
 
               {config.links.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-zinc-300 bg-zinc-50 p-6 text-center text-xs text-zinc-500">
+                <div className="rounded-xl border border-dashed border-zinc-300 bg-zinc-50 p-6 text-center text-xs text-zinc-500 dark:border-zinc-700 dark:bg-zinc-800/50 dark:text-zinc-400">
                   Nenhum link extra adicionado ainda. Seu cartão principal da
                   vitrine já aparece automaticamente no topo!
                 </div>
@@ -877,10 +879,10 @@ export function BioLinksTab({
                     return (
                       <div
                         key={item.id}
-                        className="space-y-3 rounded-xl border border-zinc-200 bg-zinc-50/70 p-3.5"
+                        className="space-y-3 rounded-xl border border-zinc-200 bg-zinc-50/70 p-3.5 dark:border-zinc-800 dark:bg-zinc-950/60"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-bold text-zinc-500">
+                          <span className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">
                             Link #{idx + 1}
                           </span>
                           <div className="flex items-center gap-1">
@@ -888,7 +890,7 @@ export function BioLinksTab({
                               type="button"
                               onClick={() => handleMoveLink(idx, -1)}
                               disabled={idx === 0}
-                              className="inline-flex min-h-[36px] min-w-[36px] cursor-pointer items-center justify-center rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-30"
+                              className="inline-flex min-h-[36px] min-w-[36px] cursor-pointer items-center justify-center rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-30 dark:text-zinc-400 dark:hover:bg-zinc-800"
                               title="Subir"
                             >
                               <ArrowUp className="h-3.5 w-3.5" />
@@ -897,7 +899,7 @@ export function BioLinksTab({
                               type="button"
                               onClick={() => handleMoveLink(idx, 1)}
                               disabled={idx === config.links.length - 1}
-                              className="inline-flex min-h-[36px] min-w-[36px] cursor-pointer items-center justify-center rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-30"
+                              className="inline-flex min-h-[36px] min-w-[36px] cursor-pointer items-center justify-center rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-30 dark:text-zinc-400 dark:hover:bg-zinc-800"
                               title="Descer"
                             >
                               <ArrowDown className="h-3.5 w-3.5" />
@@ -905,7 +907,7 @@ export function BioLinksTab({
                             <button
                               type="button"
                               onClick={() => handleRemoveLink(item.id)}
-                              className="inline-flex min-h-[36px] min-w-[36px] cursor-pointer items-center justify-center rounded-lg p-1.5 text-red-500 hover:bg-red-50"
+                              className="inline-flex min-h-[36px] min-w-[36px] cursor-pointer items-center justify-center rounded-lg p-1.5 text-red-500 hover:bg-red-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
                               title="Remover"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
@@ -924,7 +926,7 @@ export function BioLinksTab({
                               })
                             }
                             placeholder="Título (máx. 40 caracteres)"
-                            className="min-h-[44px] rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs focus:border-zinc-900 focus:outline-none"
+                            className="min-h-[44px] rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-400"
                           />
                           <input
                             type="text"
@@ -936,7 +938,7 @@ export function BioLinksTab({
                               })
                             }
                             placeholder="Subtítulo opcional (máx. 60)"
-                            className="min-h-[44px] rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs focus:border-zinc-900 focus:outline-none"
+                            className="min-h-[44px] rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-400"
                           />
                         </div>
 
@@ -948,7 +950,7 @@ export function BioLinksTab({
                               handleUpdateLink(item.id, { url: e.target.value })
                             }
                             placeholder="https://..."
-                            className="min-h-[44px] rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs focus:border-zinc-900 focus:outline-none sm:col-span-7"
+                            className="min-h-[44px] rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-400 sm:col-span-7"
                           />
                           <select
                             value={item.icon}
@@ -957,7 +959,7 @@ export function BioLinksTab({
                                 icon: e.target.value as BioLinkIcon,
                               })
                             }
-                            className="min-h-[44px] cursor-pointer rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs focus:border-zinc-900 focus:outline-none sm:col-span-5"
+                            className="min-h-[44px] cursor-pointer rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-100 dark:focus:border-zinc-400 sm:col-span-5"
                           >
                             {ICON_OPTIONS.map((opt) => (
                               <option key={opt.value} value={opt.value}>
@@ -968,7 +970,7 @@ export function BioLinksTab({
                         </div>
 
                         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-                          <label className="inline-flex min-h-[36px] cursor-pointer items-center gap-2 text-xs font-semibold text-zinc-700">
+                          <label className="inline-flex min-h-[36px] cursor-pointer items-center gap-2 text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                             <input
                               type="checkbox"
                               checked={Boolean(item.highlighted)}
@@ -980,11 +982,11 @@ export function BioLinksTab({
                               style={{ accentColor }}
                               className="h-4 w-4 cursor-pointer"
                             />
-                            <Sparkles className="h-3.5 w-3.5 text-amber-500" />
+                            <Sparkles className="h-3.5 w-3.5 text-rose-500 dark:text-rose-400" />
                             Destacar botão com a cor da loja
                           </label>
 
-                          <label className="inline-flex min-h-[36px] cursor-pointer items-center gap-2 text-xs font-semibold text-zinc-700">
+                          <label className="inline-flex min-h-[36px] cursor-pointer items-center gap-2 text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                             <input
                               type="checkbox"
                               checked={isFeaturedCard}
@@ -1003,31 +1005,31 @@ export function BioLinksTab({
                         </div>
 
                         {isFeaturedCard && (
-                          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-white p-3">
+                          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-white p-3 dark:border-zinc-700 dark:bg-zinc-900">
                             <div className="flex items-center gap-2.5">
                               {currentLinkThumb ? (
                                 <img
                                   src={currentLinkThumb}
                                   alt={item.title || 'Miniatura'}
-                                  className="h-11 w-11 rounded-lg border border-zinc-200 object-cover"
+                                  className="h-11 w-11 rounded-lg border border-zinc-200 object-cover dark:border-zinc-700"
                                 />
                               ) : (
-                                <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-zinc-100 text-zinc-400">
+                                <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-zinc-100 text-zinc-400 dark:bg-zinc-800 dark:text-zinc-400">
                                   <ImagePlus className="h-4 w-4" />
                                 </div>
                               )}
                               <div>
-                                <p className="text-xs font-bold text-zinc-800">
+                                <p className="text-xs font-bold text-zinc-800 dark:text-zinc-100">
                                   Foto do cartão (opcional)
                                 </p>
-                                <p className="text-[11px] text-zinc-500">
+                                <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
                                   Sem foto, usamos o ícone escolhido acima.
                                 </p>
                               </div>
                             </div>
 
                             <div className="flex items-center gap-2">
-                              <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-1 rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-1.5 text-[11px] font-bold text-zinc-800 transition hover:bg-zinc-100">
+                              <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-1 rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-1.5 text-[11px] font-bold text-zinc-800 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700">
                                 <ImagePlus className="h-3.5 w-3.5" />
                                 {currentLinkThumb
                                   ? 'Trocar foto'
@@ -1049,7 +1051,7 @@ export function BioLinksTab({
                                 <button
                                   type="button"
                                   onClick={() => handleRemoveLinkImage(item.id)}
-                                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-1 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-[11px] font-bold text-red-600 transition hover:bg-red-50"
+                                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-1 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-[11px] font-bold text-red-600 transition hover:bg-red-50 dark:border-rose-500/30 dark:bg-rose-950/30 dark:text-rose-300 dark:hover:bg-rose-950/50"
                                 >
                                   <Trash2 className="h-3 w-3" />
                                   Remover
@@ -1112,7 +1114,7 @@ export function BioLinksTab({
             <button
               type="button"
               onClick={() => setMobilePreviewOpen(false)}
-              className="absolute -top-3 right-0 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white text-zinc-900 shadow-md"
+              className="absolute -top-3 right-0 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white text-zinc-900 shadow-md dark:bg-zinc-800 dark:text-zinc-100"
               aria-label="Fechar prévia"
             >
               <X className="h-4 w-4" />
@@ -1125,17 +1127,17 @@ export function BioLinksTab({
       {/* Modal Upgrade Plano Pro */}
       {upgradeModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xl">
+          <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300">
                   <Crown className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-extrabold text-zinc-900">
+                  <h3 className="text-base font-extrabold text-zinc-900 dark:text-zinc-50">
                     Publicação exclusiva do Plano Pro
                   </h3>
-                  <p className="text-xs text-zinc-500">
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
                     Ative seu VitriLink em vitrimini.com.br/{slug}/links
                   </p>
                 </div>
@@ -1143,13 +1145,13 @@ export function BioLinksTab({
               <button
                 type="button"
                 onClick={() => setUpgradeModalOpen(false)}
-                className="cursor-pointer rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
+                className="cursor-pointer rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <p className="mt-4 text-sm leading-relaxed text-zinc-600">
+            <p className="mt-4 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
               No Plano Essencial você pode montar e visualizar seu VitriLink no
               simulador à vontade. Para deixá-lo público no ar, faça o upgrade
               para o <strong>Plano Pro</strong> (a partir de R$ 14,90/mês).
@@ -1159,7 +1161,7 @@ export function BioLinksTab({
               <button
                 type="button"
                 onClick={() => setUpgradeModalOpen(false)}
-                className="min-h-[44px] cursor-pointer rounded-xl border border-zinc-300 px-4 py-2 text-xs font-bold text-zinc-700 hover:bg-zinc-50"
+                className="min-h-[44px] cursor-pointer rounded-xl border border-zinc-300 px-4 py-2 text-xs font-bold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
               >
                 Agora não
               </button>
@@ -1169,7 +1171,7 @@ export function BioLinksTab({
                   setUpgradeModalOpen(false);
                   onRequestUpgrade();
                 }}
-                className="min-h-[44px] cursor-pointer rounded-xl bg-amber-600 px-4 py-2 text-xs font-bold text-white hover:bg-amber-700"
+                className="min-h-[44px] cursor-pointer rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400"
               >
                 Fazer upgrade para o Pro
               </button>

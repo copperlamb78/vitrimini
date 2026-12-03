@@ -149,18 +149,30 @@ function resolveNichePreset(niche?: string | null): NichePreset {
  */
 export function resolveStoreTheme(
   themeColor?: string | null,
-  appearance?: Partial<StoreAppearanceConfig> | null
+  appearance?: Partial<StoreAppearanceConfig> | null,
+  options?: { forceDark?: boolean }
 ): ResolvedStoreTheme {
   const fallbackHex = getTheme(themeColor).hex;
-  const primaryColor = normalizeHex(appearance?.primaryColor) ?? fallbackHex;
-  const bgColor = normalizeHex(appearance?.bgColor) ?? '#FAFAFA';
-  const isDark = getRelativeLuminance(bgColor) < 0.2;
+  const rawPrimaryColor = normalizeHex(appearance?.primaryColor) ?? fallbackHex;
+  const configuredBgColor = normalizeHex(appearance?.bgColor) ?? '#FAFAFA';
+  const configuredIsDark = getRelativeLuminance(configuredBgColor) < 0.2;
+
+  const isDark = Boolean(options?.forceDark) || configuredIsDark;
+  const bgColor =
+    options?.forceDark && !configuredIsDark ? '#09090B' : configuredBgColor;
 
   const surfaceColor = isDark
     ? bgColor === '#09090B'
       ? '#18181B'
       : '#27272A'
     : '#FFFFFF';
+
+  // No modo escuro, se a cor primária da loja for muito escura (ex.: Grafite #18181B),
+  // eleva para claro para manter botões e destaques legíveis contra o fundo escuro.
+  const primaryColor =
+    isDark && getContrastRatio(rawPrimaryColor, surfaceColor) < 2.6
+      ? '#F4F4F5'
+      : rawPrimaryColor;
 
   const textColor = isDark ? '#FAFAFA' : '#18181B';
   const textMutedColor = isDark ? '#A1A1AA' : '#52525B';
@@ -230,18 +242,23 @@ export function resolveStoreTheme(
 export function resolveVitriLinkAppearance(
   themeColor?: string | null,
   storeAppearance?: Partial<StoreAppearanceConfig> | null,
-  bioLinksConfig?: Partial<BioLinksConfig> | null
+  bioLinksConfig?: Partial<BioLinksConfig> | null,
+  options?: { forceDark?: boolean }
 ): ResolvedStoreTheme {
   const inherit = bioLinksConfig?.inheritStoreTheme !== false;
 
   if (inherit) {
-    return resolveStoreTheme(themeColor, {
-      bgColor: storeAppearance?.bgColor,
-      primaryColor: storeAppearance?.primaryColor ?? getTheme(themeColor).hex,
-      buttonShape: storeAppearance?.buttonShape,
-      buttonFill: storeAppearance?.buttonFill,
-      nichePreset: storeAppearance?.nichePreset ?? bioLinksConfig?.nichePreset,
-    });
+    return resolveStoreTheme(
+      themeColor,
+      {
+        bgColor: storeAppearance?.bgColor,
+        primaryColor: storeAppearance?.primaryColor ?? getTheme(themeColor).hex,
+        buttonShape: storeAppearance?.buttonShape,
+        buttonFill: storeAppearance?.buttonFill,
+        nichePreset: storeAppearance?.nichePreset ?? bioLinksConfig?.nichePreset,
+      },
+      options
+    );
   }
 
   const legacyBg =
@@ -261,16 +278,20 @@ export function resolveVitriLinkAppearance(
   const legacyFill: ButtonFill | undefined =
     bioLinksConfig?.buttonStyle === 'outline' ? 'outline' : undefined;
 
-  return resolveStoreTheme(themeColor, {
-    bgColor: bioLinksConfig?.bgColor ?? legacyBg ?? storeAppearance?.bgColor,
-    primaryColor:
-      bioLinksConfig?.primaryColor ??
-      storeAppearance?.primaryColor ??
-      getTheme(themeColor).hex,
-    buttonShape: bioLinksConfig?.buttonShape ?? legacyShape,
-    buttonFill: bioLinksConfig?.buttonFill ?? legacyFill,
-    nichePreset: bioLinksConfig?.nichePreset,
-  });
+  return resolveStoreTheme(
+    themeColor,
+    {
+      bgColor: bioLinksConfig?.bgColor ?? legacyBg ?? storeAppearance?.bgColor,
+      primaryColor:
+        bioLinksConfig?.primaryColor ??
+        storeAppearance?.primaryColor ??
+        getTheme(themeColor).hex,
+      buttonShape: bioLinksConfig?.buttonShape ?? legacyShape,
+      buttonFill: bioLinksConfig?.buttonFill ?? legacyFill,
+      nichePreset: bioLinksConfig?.nichePreset,
+    },
+    options
+  );
 }
 
 /**

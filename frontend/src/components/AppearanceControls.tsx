@@ -223,7 +223,7 @@ export function AppearanceControls({
     <div className="space-y-5">
       {/* Seletor 1-clique: Estilo do seu Negócio */}
       <div>
-        <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500 mb-2">
+        <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400 mb-2">
           Estilo do seu Negócio
         </p>
         <div className="flex flex-wrap gap-2">
@@ -237,19 +237,18 @@ export function AppearanceControls({
                 onClick={() => update({ nichePreset: niche.id })}
                 className={`px-3 py-2 min-h-[38px] rounded-xl text-xs sm:text-sm font-medium border transition-all ${
                   disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'
+                } ${
+                  active
+                    ? 'font-bold text-zinc-900 dark:text-zinc-50'
+                    : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800/70 dark:text-zinc-300 dark:hover:bg-zinc-800'
                 }`}
                 style={
                   active
                     ? {
-                        backgroundColor: hexToRgba(primaryColor, 0.12),
+                        backgroundColor: hexToRgba(primaryColor, 0.16),
                         borderColor: primaryColor,
-                        color: primaryColor,
                       }
-                    : {
-                        backgroundColor: '#FFFFFF',
-                        borderColor: '#E4E4E7',
-                        color: '#52525B',
-                      }
+                    : undefined
                 }
               >
                 {niche.label}
@@ -260,7 +259,7 @@ export function AppearanceControls({
       </div>
 
       {/* Abas: Fundo | Botões */}
-      <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-zinc-100">
+      <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-zinc-100 dark:bg-zinc-800">
         {(
           [
             { id: 'background', label: 'Fundo' },
@@ -276,6 +275,10 @@ export function AppearanceControls({
               onClick={() => setActiveTab(tab.id)}
               className={`py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all ${
                 disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'
+              } ${
+                active
+                  ? 'shadow-2xs'
+                  : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
               }`}
               style={
                 active
@@ -283,10 +286,7 @@ export function AppearanceControls({
                       backgroundColor: primaryColor,
                       color: textOnPrimary,
                     }
-                  : {
-                      backgroundColor: 'transparent',
-                      color: '#52525B',
-                    }
+                  : undefined
               }
             >
               {tab.label}
@@ -298,7 +298,7 @@ export function AppearanceControls({
       {/* Conteúdo da Aba Fundo */}
       {activeTab === 'background' && (
         <div>
-          <p className="text-xs font-medium text-zinc-600 mb-2.5">
+          <p className="text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-2.5">
             Cor de fundo da página
           </p>
           <div className="flex flex-wrap items-center gap-2.5">
@@ -313,17 +313,16 @@ export function AppearanceControls({
                   title={option.name}
                   aria-label={option.name}
                   onClick={() => update({ bgColor: option.hex })}
-                  className={`h-10 w-10 rounded-full flex items-center justify-center border transition-transform ${
+                  className={`h-10 w-10 rounded-full flex items-center justify-center border border-zinc-300 dark:border-zinc-700 transition-transform ${
                     disabled
                       ? 'cursor-not-allowed opacity-60'
                       : 'cursor-pointer hover:scale-105'
                   }`}
                   style={{
                     backgroundColor: option.hex,
-                    borderColor: active ? primaryColor : '#D4D4D8',
-                    boxShadow: active
-                      ? `0 0 0 2px #FFFFFF, 0 0 0 4px ${primaryColor}`
-                      : undefined,
+                    borderColor: active ? primaryColor : undefined,
+                    outline: active ? `2px solid ${primaryColor}` : undefined,
+                    outlineOffset: active ? '2px' : undefined,
                   }}
                 >
                   {active && (
@@ -350,15 +349,22 @@ export function AppearanceControls({
                   disabled
                     ? 'cursor-not-allowed opacity-60'
                     : 'cursor-pointer hover:scale-105'
+                } ${
+                  isCustomBg
+                    ? ''
+                    : 'border-zinc-300 bg-zinc-100 text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
                 }`}
-                style={{
-                  backgroundColor: isCustomBg ? bgColor : '#F4F4F5',
-                  borderColor: isCustomBg ? primaryColor : '#D4D4D8',
-                  color: isCustomBg ? getContrastTextColor(bgColor) : '#52525B',
-                  boxShadow: isCustomBg
-                    ? `0 0 0 2px #FFFFFF, 0 0 0 4px ${primaryColor}`
-                    : undefined,
-                }}
+                style={
+                  isCustomBg
+                    ? {
+                        backgroundColor: bgColor,
+                        borderColor: primaryColor,
+                        color: getContrastTextColor(bgColor),
+                        outline: `2px solid ${primaryColor}`,
+                        outlineOffset: '2px',
+                      }
+                    : undefined
+                }
               >
                 <Palette className="h-4 w-4" />
               </button>
@@ -382,7 +388,7 @@ export function AppearanceControls({
         <div className="space-y-4">
           {/* Cores primárias */}
           <div>
-            <p className="text-xs font-medium text-zinc-600 mb-2.5">
+            <p className="text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-2.5">
               Cor principal dos botões e destaques
             </p>
             <div className="flex flex-wrap items-center gap-2.5">
@@ -397,17 +403,16 @@ export function AppearanceControls({
                     title={option.name}
                     aria-label={option.name}
                     onClick={() => update({ primaryColor: option.hex })}
-                    className={`h-10 w-10 rounded-full flex items-center justify-center border transition-transform ${
+                    className={`h-10 w-10 rounded-full flex items-center justify-center border border-black/10 dark:border-white/15 transition-transform ${
                       disabled
                         ? 'cursor-not-allowed opacity-60'
                         : 'cursor-pointer hover:scale-105'
                     }`}
                     style={{
                       backgroundColor: option.hex,
-                      borderColor: active ? option.hex : 'rgba(0,0,0,0.08)',
-                      boxShadow: active
-                        ? `0 0 0 2px #FFFFFF, 0 0 0 4px ${option.hex}`
-                        : undefined,
+                      borderColor: active ? option.hex : undefined,
+                      outline: active ? `2px solid ${option.hex}` : undefined,
+                      outlineOffset: active ? '2px' : undefined,
                     }}
                   >
                     {active && (
@@ -434,17 +439,22 @@ export function AppearanceControls({
                     disabled
                       ? 'cursor-not-allowed opacity-60'
                       : 'cursor-pointer hover:scale-105'
+                  } ${
+                    isCustomPrimary
+                      ? ''
+                      : 'border-zinc-300 bg-zinc-100 text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
                   }`}
-                  style={{
-                    backgroundColor: isCustomPrimary ? primaryColor : '#F4F4F5',
-                    borderColor: isCustomPrimary ? primaryColor : '#D4D4D8',
-                    color: isCustomPrimary
-                      ? getContrastTextColor(primaryColor)
-                      : '#52525B',
-                    boxShadow: isCustomPrimary
-                      ? `0 0 0 2px #FFFFFF, 0 0 0 4px ${primaryColor}`
-                      : undefined,
-                  }}
+                  style={
+                    isCustomPrimary
+                      ? {
+                          backgroundColor: primaryColor,
+                          borderColor: primaryColor,
+                          color: getContrastTextColor(primaryColor),
+                          outline: `2px solid ${primaryColor}`,
+                          outlineOffset: '2px',
+                        }
+                      : undefined
+                  }
                 >
                   <Palette className="h-4 w-4" />
                 </button>
@@ -464,7 +474,7 @@ export function AppearanceControls({
 
           {/* Formato dos botões */}
           <div>
-            <p className="text-xs font-medium text-zinc-600 mb-2">
+            <p className="text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-2">
               Formato dos botões
             </p>
             <div className={`grid gap-2 ${allowRelaxedShape ? 'grid-cols-3' : 'grid-cols-2'}`}>
@@ -483,29 +493,31 @@ export function AppearanceControls({
                       disabled
                         ? 'cursor-not-allowed opacity-60'
                         : 'cursor-pointer'
+                    } ${
+                      active
+                        ? 'text-zinc-900 dark:text-zinc-50'
+                        : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800/70 dark:text-zinc-300 dark:hover:bg-zinc-800'
                     }`}
                     style={
                       active
                         ? {
-                            backgroundColor: hexToRgba(primaryColor, 0.08),
+                            backgroundColor: hexToRgba(primaryColor, 0.14),
                             borderColor: primaryColor,
                           }
-                        : {
-                            backgroundColor: '#FFFFFF',
-                            borderColor: '#E4E4E7',
-                          }
+                        : undefined
                     }
                   >
                     <span
-                      className={`w-full h-5 block ${option.previewClass}`}
-                      style={{
-                        backgroundColor: active ? primaryColor : '#D4D4D8',
-                      }}
+                      className={`w-full h-5 block ${option.previewClass} ${
+                        active ? '' : 'bg-zinc-300 dark:bg-zinc-600'
+                      }`}
+                      style={
+                        active
+                          ? { backgroundColor: primaryColor }
+                          : undefined
+                      }
                     />
-                    <span
-                      className="text-xs font-semibold"
-                      style={{ color: active ? primaryColor : '#52525B' }}
-                    >
+                    <span className="text-xs font-semibold">
                       {option.label}
                     </span>
                   </button>
@@ -516,7 +528,7 @@ export function AppearanceControls({
 
           {/* Preenchimento: Sólido vs Contorno */}
           <div>
-            <p className="text-xs font-medium text-zinc-600 mb-2">
+            <p className="text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-2">
               Estilo de preenchimento
             </p>
             <div className="grid grid-cols-2 gap-2">
@@ -532,6 +544,10 @@ export function AppearanceControls({
                       disabled
                         ? 'cursor-not-allowed opacity-60'
                         : 'cursor-pointer'
+                    } ${
+                      active
+                        ? ''
+                        : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800/70 dark:text-zinc-300 dark:hover:bg-zinc-800'
                     }`}
                     style={
                       active
@@ -540,11 +556,7 @@ export function AppearanceControls({
                             borderColor: primaryColor,
                             color: textOnPrimary,
                           }
-                        : {
-                            backgroundColor: '#FFFFFF',
-                            borderColor: '#E4E4E7',
-                            color: '#52525B',
-                          }
+                        : undefined
                     }
                   >
                     {option.label}

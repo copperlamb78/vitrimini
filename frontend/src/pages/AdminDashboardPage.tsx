@@ -15,6 +15,8 @@ import { getAdminFinanceSummary } from '../services/adminApi';
 import { normalizeEmailInput } from '../utils/format';
 import { applyPageSeo } from '../utils/seo';
 import { AdminDashboardSkeleton } from '../components/Skeletons';
+import { BrandLogo } from '../components/BrandLogo';
+import { ThemeToggle } from '../components/ThemeToggle';
 import {
   ADMIN_TABS,
   AdminSidebar,
@@ -27,7 +29,6 @@ import { AdminSupportRadarTab } from '../components/admin/AdminSupportRadarTab';
 import { AdminFinanceTab } from '../components/admin/AdminFinanceTab';
 import { AdminErrorsTab } from '../components/admin/AdminErrorsTab';
 import { AdminGrowthAuditTab } from '../components/admin/AdminGrowthAuditTab';
-import logoVitriMini from '../assets/logo-vitrimini.png';
 
 export function AdminDashboardPage() {
   const { user, loading: authLoading, login, logout } = useAuth();
@@ -109,8 +110,8 @@ export function AdminDashboardPage() {
 
   if (authLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-zinc-50">
-        <Loader2 className="h-8 w-8 animate-spin text-rose-600" />
+      <div className="flex min-h-screen items-center justify-center bg-zinc-50 dark:bg-zinc-950">
+        <Loader2 className="h-8 w-8 animate-spin text-rose-600 dark:text-rose-400" />
       </div>
     );
   }
@@ -121,26 +122,30 @@ export function AdminDashboardPage() {
 
   if (!user) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-zinc-50 px-4">
-        <div className="w-full max-w-sm rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
+      <div className="relative flex min-h-screen items-center justify-center bg-zinc-50 px-4 dark:bg-zinc-950">
+        <div className="fixed top-4 right-4 z-30">
+          <ThemeToggle compact />
+        </div>
+
+        <div className="w-full max-w-sm rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
           <div className="text-center">
-            <img
-              src={logoVitriMini}
+            <BrandLogo
               alt="Logo da VitriMini"
               className="mx-auto h-8 w-auto object-contain"
+              fetchPriority="high"
             />
-            <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-3 py-1 text-[11px] font-bold text-zinc-700">
-              <ShieldCheck className="h-3.5 w-3.5 text-rose-600" />
+            <div className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-100 px-3 py-1 text-[11px] font-bold text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+              <ShieldCheck className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400" />
               Super Admin
             </div>
-            <h1 className="mt-2 text-lg font-extrabold text-zinc-900">
+            <h1 className="mt-2 text-lg font-extrabold text-zinc-900 dark:text-zinc-50">
               Acesso Administrativo
             </h1>
           </div>
 
           <form onSubmit={handleAdminLogin} className="mt-5 space-y-3.5">
             <div>
-              <label className="block text-xs font-semibold text-zinc-700">
+              <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                 E-mail administrador
               </label>
               <input
@@ -149,12 +154,12 @@ export function AdminDashboardPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="admin@vitrimini.com.br"
-                className="mt-1 w-full rounded-xl border border-zinc-300 px-3.5 py-2.5 text-sm outline-none focus:border-rose-600"
+                className="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-rose-600 dark:border-zinc-700 dark:bg-zinc-800/70 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-rose-500"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-zinc-700">
+              <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                 Senha
               </label>
               <input
@@ -162,12 +167,12 @@ export function AdminDashboardPage() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-zinc-300 px-3.5 py-2.5 text-sm outline-none focus:border-rose-600"
+                className="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-rose-600 dark:border-zinc-700 dark:bg-zinc-800/70 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-rose-500"
               />
             </div>
 
             {loginError && (
-              <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+              <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700 dark:border-red-500/30 dark:bg-red-500/15 dark:text-red-300">
                 {loginError}
               </div>
             )}
@@ -175,7 +180,7 @@ export function AdminDashboardPage() {
             <button
               type="submit"
               disabled={loginLoading}
-              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-zinc-900 py-3 text-sm font-bold text-white transition hover:bg-zinc-800 disabled:opacity-60"
+              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-zinc-900 py-3 text-sm font-bold text-white transition hover:bg-zinc-800 disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
             >
               {loginLoading && <Loader2 className="h-4 w-4 animate-spin" />}
               Entrar no Painel
@@ -191,7 +196,7 @@ export function AdminDashboardPage() {
     ADMIN_TABS.find((t) => t.id === activeTab)?.label || 'Painel Admin';
 
   return (
-    <div className="min-h-screen bg-zinc-50 pb-16 lg:pl-64">
+    <div className="min-h-screen bg-zinc-50 pb-16 lg:pl-64 dark:bg-zinc-950">
       <AdminSidebar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -204,63 +209,68 @@ export function AdminDashboardPage() {
       />
 
       {/* Header Mobile (< lg) */}
-      <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-zinc-200 bg-white px-4 py-3 lg:hidden">
+      <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-zinc-200 bg-white/85 px-4 py-3 backdrop-blur-md lg:hidden dark:border-zinc-800 dark:bg-zinc-900/85">
         <div className="flex min-w-0 items-center gap-2.5">
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
             aria-label="Abrir menu"
-            className="relative cursor-pointer rounded-xl border border-zinc-200 bg-zinc-50 p-2 text-zinc-700 transition hover:bg-zinc-100"
+            className="relative cursor-pointer rounded-xl border border-zinc-200 bg-zinc-50 p-2 text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800/70 dark:text-zinc-200 dark:hover:bg-zinc-800"
           >
             <Menu className="h-4 w-4" />
             {openErrorsCount > 0 && (
               <span
                 aria-hidden="true"
-                className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full border-2 border-white bg-red-600"
+                className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full border-2 border-white bg-red-600 dark:border-zinc-900"
               />
             )}
           </button>
-          <img
-            src={logoVitriMini}
+          <BrandLogo
             alt="Logo da VitriMini"
             className="h-6 w-auto shrink-0 object-contain"
           />
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-zinc-900 px-2 py-0.5 text-[10px] font-bold whitespace-nowrap text-white">
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-zinc-900 px-2 py-0.5 text-[10px] font-bold whitespace-nowrap text-white dark:border dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100">
             <ShieldCheck className="h-3 w-3 text-rose-400" />
             Super Admin
           </span>
         </div>
 
-        <button
-          type="button"
-          onClick={() => void loadOverview()}
-          disabled={loadingData}
-          aria-label="Atualizar dados"
-          className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs font-bold text-zinc-700 hover:bg-zinc-100 disabled:opacity-60"
-        >
-          <RefreshCw
-            className={`h-3.5 w-3.5 ${loadingData ? 'animate-spin' : ''}`}
-          />
-          <span className="hidden sm:inline">Atualizar</span>
-        </button>
+        <div className="flex shrink-0 items-center gap-2">
+          <ThemeToggle compact />
+          <button
+            type="button"
+            onClick={() => void loadOverview()}
+            disabled={loadingData}
+            aria-label="Atualizar dados"
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs font-bold text-zinc-700 transition hover:bg-zinc-100 disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-800/70 dark:text-zinc-200 dark:hover:bg-zinc-800"
+          >
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${loadingData ? 'animate-spin' : ''}`}
+            />
+            <span className="hidden sm:inline">Atualizar</span>
+          </button>
+        </div>
       </header>
 
       {/* Topbar Desktop (lg+) */}
-      <header className="hidden items-center justify-between border-b border-zinc-200 bg-white px-6 py-3.5 lg:flex">
-        <h1 className="text-base font-extrabold text-zinc-900">
+      <header className="sticky top-0 z-20 hidden items-center justify-between border-b border-zinc-200 bg-white/85 px-6 py-3.5 backdrop-blur-md lg:flex dark:border-zinc-800 dark:bg-zinc-900/85">
+        <h1 className="text-base font-extrabold text-zinc-900 dark:text-zinc-50">
           {activeTabLabel}
         </h1>
-        <button
-          type="button"
-          onClick={() => void loadOverview()}
-          disabled={loadingData}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-bold text-zinc-700 transition hover:bg-zinc-100 disabled:opacity-60"
-        >
-          <RefreshCw
-            className={`h-3.5 w-3.5 ${loadingData ? 'animate-spin' : ''}`}
-          />
-          Atualizar
-        </button>
+        <div className="flex items-center gap-2.5">
+          <ThemeToggle compact />
+          <button
+            type="button"
+            onClick={() => void loadOverview()}
+            disabled={loadingData}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-bold text-zinc-700 transition hover:bg-zinc-100 disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-800/70 dark:text-zinc-200 dark:hover:bg-zinc-800"
+          >
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${loadingData ? 'animate-spin' : ''}`}
+            />
+            Atualizar
+          </button>
+        </div>
       </header>
 
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 lg:px-6">
@@ -268,8 +278,8 @@ export function AdminDashboardPage() {
           <div
             className={`fixed right-4 bottom-4 z-50 rounded-2xl border px-4 py-3 text-xs font-bold shadow-lg ${
               toast.isError
-                ? 'border-red-200 bg-red-600 text-white'
-                : 'border-emerald-200 bg-zinc-900 text-white'
+                ? 'border-red-200 bg-red-600 text-white dark:border-red-500/40 dark:bg-red-600 dark:text-white'
+                : 'border-emerald-200 bg-zinc-900 text-white dark:border-emerald-500/30 dark:bg-zinc-800 dark:text-zinc-50'
             }`}
           >
             {toast.msg}
@@ -277,8 +287,8 @@ export function AdminDashboardPage() {
         )}
 
         {dataError && (
-          <div className="flex items-center gap-2.5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-800">
-            <AlertTriangle className="h-5 w-5 shrink-0 text-red-600" />
+          <div className="flex items-center gap-2.5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-800 dark:border-red-500/30 dark:bg-red-500/15 dark:text-red-200">
+            <AlertTriangle className="h-5 w-5 shrink-0 text-red-600 dark:text-red-400" />
             <span>{dataError}</span>
           </div>
         )}

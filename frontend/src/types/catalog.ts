@@ -96,9 +96,27 @@ export interface AuthResponse {
   user: AuthUser;
 }
 
+export interface Category {
+  id: string;
+  name: string;
+  orderIndex: number;
+}
+
+export interface CatalogEntitlements {
+  isActive: boolean;
+  isProTier: boolean;
+  canUseMercadoPago: boolean;
+  canUseBioLinks: boolean;
+  maxProducts: number | null;
+  maxCategories: number | null;
+  technicalMaxProducts: number;
+  technicalMaxCategories: number;
+}
+
 export interface Product {
   id: string;
   catalogId?: string;
+  categoryId?: string | null;
   name: string;
   description: string | null;
   priceCents: number;
@@ -127,6 +145,7 @@ export interface Catalog {
   mpAcceptCard?: boolean;
   mpConnected?: boolean;
   hasProAccess?: boolean;
+  entitlements?: CatalogEntitlements;
   onlinePaymentAvailable?: boolean;
   storeName: string;
   logoUrl: string | null;
@@ -147,6 +166,7 @@ export interface Catalog {
   expiresAt: string | null;
   createdAt?: string;
   updatedAt?: string;
+  categories?: Category[];
   products: Product[];
 }
 
@@ -187,6 +207,7 @@ export interface SyncSubscriptionResponse {
   canceledAt: string | null;
   nextBillingAt: string | null;
   hasProAccess: boolean;
+  entitlements?: CatalogEntitlements;
 }
 
 export interface CatalogStatusResponse {
@@ -217,6 +238,7 @@ export interface MyCatalogItem {
   mpAcceptCard?: boolean;
   mpConnected?: boolean;
   hasProAccess?: boolean;
+  entitlements?: CatalogEntitlements;
   isExpired?: boolean;
   daysLeft?: number | null;
   daysLeftToDelete?: number | null;
@@ -241,6 +263,7 @@ export interface DraftProductItem {
   description: string;
   priceInput: string;
   available: boolean;
+  categoryName?: string;
   previewDataUrl?: string;
   blob?: Blob;
 }

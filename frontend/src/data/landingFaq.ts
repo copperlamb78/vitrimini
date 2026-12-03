@@ -28,12 +28,12 @@ export const LANDING_FAQ_ITEMS: LandingFaqItem[] = [
   {
     question: 'Vocês cobram alguma comissão sobre as vendas da minha vitrine?',
     answer:
-      'Zero comissão. Todo o valor das suas vendas vai 100% para você, direto na sua conta pela sua própria chave Pix ou pela sua conta do Mercado Pago conectada no Plano Pro.',
+      'Zero comissão. Todo o valor das suas vendas vai 100% para você, direto na sua conta pela sua própria chave Pix ou pela sua conta do Mercado Pago conectada (disponível em todos os planos, inclusive no Essencial).',
   },
   {
-    question: 'O que vem no Plano Pro com VitriLink e Mercado Pago?',
+    question: 'Qual a diferença entre o Plano Essencial e o Plano Pro?',
     answer:
-      'Por apenas R$ 5,00 a mais por mês em relação ao Essencial, o Plano Pro libera o VitriLink (sua página de links para a bio do Instagram e TikTok com capa e cartões com foto) e a integração direta com o Mercado Pago para receber via Pix e Cartão de Crédito com confirmação e baixa automática no painel.',
+      'O Plano Essencial (R$ 9,90/mês) já inclui vitrine completa e integração com o Mercado Pago (Pix e Cartão) para até 20 produtos e 3 categorias. Já o Plano Pro (R$ 14,90/mês ou R$ 149,00/ano com 2 meses grátis) libera produtos e categorias ilimitados além do VitriLink exclusivo para a bio do Instagram e TikTok.',
   },
   {
     question:
@@ -45,12 +45,12 @@ export const LANDING_FAQ_ITEMS: LandingFaqItem[] = [
     question:
       'Consigo alterar preços, datas e turnos ou marcar um produto como esgotado?',
     answer:
-      'Sim. Pelo painel da vitrine você pode pausar itens esgotados em 1 toque, mudar preços, configurar agendamento por data e turno para entregas ou retiradas e adicionar novos produtos quando quiser.',
+      'Sim. Pelo painel da vitrine você pode pausar itens esgotados em 1 toque, mudar preços, configurar agendamento por data e turno para entregas ou retiradas e organizar seus itens em categorias.',
   },
   {
     question:
-      'Existe limite de quantos produtos posso cadastrar na minha vitrine?',
+      'Existe limite de quantos produtos e categorias posso cadastrar na minha vitrine?',
     answer:
-      'Não há limite. Você pode cadastrar quantos doces, marmitas, roupas, kits ou produtos sob encomenda desejar, todos com foto, descrição e preço.',
+      'No Plano Essencial você pode cadastrar até 20 produtos e 3 categorias (já com Mercado Pago incluso). Nos 15 dias grátis e no Plano Pro (Mensal ou Anual), os produtos e categorias são ilimitados.',
   },
 ];

@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import type { Catalog } from '../types/catalog';
+import { useTheme } from '../contexts/ThemeContext';
 import { getPublicStore } from '../services/api';
 import { applyPageSeo } from '../utils/seo';
 import { resolveImageUrl } from '../utils/format';
 import { normalizeBioLinksConfig } from '../utils/bioLinks';
+import { resolveVitriLinkAppearance } from '../utils/storeTheme';
 import { BioLinksView } from '../components/BioLinksView';
+import { ThemeToggle } from '../components/ThemeToggle';
 import { StorePageSkeleton } from '../components/Skeletons';
 
 export function BioLinksPage() {
@@ -13,6 +16,7 @@ export function BioLinksPage() {
   const [searchParams] = useSearchParams();
   const isPreview = searchParams.get('preview') === 'true';
   const navigate = useNavigate();
+  const { isDark } = useTheme();
 
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [loading, setLoading] = useState(true);
@@ -60,7 +64,11 @@ export function BioLinksPage() {
   }, [slug, isPreview, navigate]);
 
   if (loading) {
-    return <StorePageSkeleton />;
+    return (
+      <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950">
+        <StorePageSkeleton />
+      </div>
+    );
   }
 
   if (!catalog || !catalog.bioLinksConfig?.enabled) {
@@ -68,17 +76,36 @@ export function BioLinksPage() {
   }
 
   const config = normalizeBioLinksConfig(catalog.bioLinksConfig);
+  const resolvedAppearance = resolveVitriLinkAppearance(
+    catalog.themeColor,
+    catalog.storeAppearance,
+    config,
+    { forceDark: isDark }
+  );
 
   return (
-    <BioLinksView
-      slug={catalog.slug}
-      storeName={catalog.storeName}
-      logoUrl={catalog.logoUrl}
-      themeColor={catalog.themeColor}
-      storeAppearance={catalog.storeAppearance}
-      notes={catalog.notes}
-      config={config}
-      products={catalog.products}
-    />
+    <div
+      style={{
+        backgroundColor: resolvedAppearance.bgColor,
+        color: resolvedAppearance.textColor,
+      }}
+      className="relative min-h-screen"
+    >
+      <div className="fixed top-4 right-4 z-30">
+        <ThemeToggle compact />
+      </div>
+      <BioLinksView
+        slug={catalog.slug}
+        storeName={catalog.storeName}
+        logoUrl={catalog.logoUrl}
+        themeColor={catalog.themeColor}
+        storeAppearance={catalog.storeAppearance}
+        notes={catalog.notes}
+        config={config}
+        products={catalog.products}
+        forceDark={isDark}
+        resolvedAppearance={resolvedAppearance}
+      />
+    </div>
   );
 }

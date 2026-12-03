@@ -1004,3 +1004,88 @@ export async function sendExpirationRuleEmail({
     html,
   });
 }
+
+export interface SendSubscriptionPaymentFailedEmailInput {
+  to: string;
+  name: string;
+  storeName: string;
+  catalogId: string;
+}
+
+/**
+ * Avisa o lojista sobre falha/pausa na cobrança automática da assinatura,
+ * com deduplicação de 48h via EmailLog para evitar spam em retries de webhook.
+ */
+export async function sendSubscriptionPaymentFailedEmail({
+  to,
+  name,
+  storeName,
+  catalogId,
+}: SendSubscriptionPaymentFailedEmailInput): Promise<void> {
+  if (!isEmailConfigured()) {
+    console.log(
+      `[Email Dev Fallback] Falha na renovação (${storeName}) para ${to}`
+    );
+    return;
+  }
+
+  const fortyEightHoursAgo = new Date(Date.now() - 48 * 60 * 60 * 1000);
+  const recentLog = await prisma.emailLog.findFirst({
+    where: {
+      type: 'SUBSCRIPTION_PAYMENT_FAILED',
+      recipient: to,
+      status: 'SENT',
+      createdAt: { gte: fortyEightHoursAgo },
+    },
+    select: { id: true },
+  });
+
+  if (recentLog) {
+    return;
+  }
+
+  const firstName = name.split(' ')[0] || 'Lojista';
+  const baseUrl = getFrontendBaseUrl();
+  const panelUrl = `${baseUrl}/painel/${catalogId}`;
+
+  const safeFirstName = escapeHtml(firstName);
+  const safeStoreName = escapeHtml(storeName);
+
+  const bodyHtml = `
+    <p style="margin: 0 0 16px 0; font-size: 14px; line-height: 1.6; color: #52525b;">
+      Olá, <strong>${safeFirstName}</strong>. Não conseguimos concluir a cobrança automática da assinatura da sua vitrine <strong>${safeStoreName}</strong>.
+    </p>
+    <div style="background-color: #fff1f2; border: 1px solid #fecdd3; border-radius: 12px; padding: 14px 16px; margin-bottom: 20px;">
+      <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #881337;">
+        <strong>Ação recomendada:</strong> Acesse o painel da sua vitrine para regularizar o pagamento com outro cartão ou via Pix e manter sua loja ativa sem interrupções.
+      </p>
+    </div>
+  `;
+
+  const html = renderBaseEmailLayout({
+    title: 'Atenção: falha na renovação da sua vitrine',
+    bodyHtml,
+    ctaLabel: 'Regularizar Assinatura Agora',
+    ctaUrl: panelUrl,
+  });
+
+  const text = [
+    `Olá, ${firstName}!`,
+    '',
+    `Não conseguimos concluir a cobrança automática da assinatura da sua vitrine "${storeName}".`,
+    'Acesse o painel da sua vitrine para regularizar o pagamento via Cartão ou Pix e evitar que sua loja saia do ar.',
+    '',
+    `Regularizar em: ${panelUrl}`,
+    '',
+    `Dúvidas ou suporte: ${SUPPORT_EMAIL}`,
+  ].join('\n');
+
+  await sendEmail({
+    type: 'SUBSCRIPTION_PAYMENT_FAILED',
+    to,
+    toName: name,
+    subject: `Atenção: falha na renovação da vitrine ${storeName}`,
+    text,
+    html,
+  });
+}

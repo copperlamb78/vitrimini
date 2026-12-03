@@ -37,7 +37,12 @@ import {
 } from '../components/ConnectMercadoPagoModal';
 import { MyCatalogsSkeleton } from '../components/Skeletons';
 import { GlobalAnnouncementBanner } from '../components/GlobalAnnouncementBanner';
-import logoVitriMini from '../assets/logo-vitrimini.png';
+import { BrandLogo } from '../components/BrandLogo';
+import { ThemeToggle } from '../components/ThemeToggle';
+import {
+  MobileHeaderButton,
+  MobileHeaderDrawer,
+} from '../components/MobileHeaderMenu';
 
 const ShareCatalogModal = lazy(() =>
   import('../components/ShareCatalogModal').then((m) => ({
@@ -60,6 +65,7 @@ export function MyCatalogsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [renewingId, setRenewingId] = useState<string | null>(null);
   const [paymentModalData, setPaymentModalData] =
@@ -182,79 +188,125 @@ export function MyCatalogsPage() {
   const firstName = user?.name.split(' ')[0] || 'Lojista';
 
   return (
-    <div className="min-h-screen bg-zinc-50 pb-20">
+    <div className="min-h-screen bg-zinc-50 pb-20 dark:bg-zinc-950">
       {/* Navbar */}
-      <header className="border-b border-zinc-200 bg-white">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3.5">
-          <Link to="/" className="flex items-center gap-2.5">
-            <img
-              src={logoVitriMini}
+      <header className="sticky top-0 z-50 border-b border-zinc-200 bg-white/95 backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-900/95">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3.5">
+          <Link to="/" className="flex shrink-0 items-center gap-2.5">
+            <BrandLogo
               alt="Logo da VitriMini"
               className="h-8 w-auto object-contain sm:h-9"
             />
           </Link>
 
-          <div className="flex items-center gap-2.5">
-            <span className="hidden text-xs font-semibold text-zinc-600 sm:inline">
-              Olá, <strong className="text-zinc-900">{firstName}</strong>
+          <MobileHeaderButton
+            open={mobileMenuOpen}
+            onToggle={() => setMobileMenuOpen((prev) => !prev)}
+          />
+
+          <div className="hidden shrink-0 items-center gap-2 md:flex sm:gap-2.5">
+            <span className="hidden whitespace-nowrap text-xs font-semibold text-zinc-600 lg:inline dark:text-zinc-400">
+              Olá,{' '}
+              <strong className="text-zinc-900 dark:text-zinc-100">
+                {firstName}
+              </strong>
             </span>
+
+            <ThemeToggle compact />
 
             <Link
               to="/meus-pedidos"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 hover:text-zinc-900"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 dark:hover:text-zinc-50"
             >
-              <ShoppingBag className="h-3.5 w-3.5 text-zinc-500" />
-              <span className="hidden sm:inline">Meus Pedidos</span>
+              <ShoppingBag className="h-3.5 w-3.5 shrink-0 text-zinc-500 dark:text-zinc-400" />
+              <span>Meus Pedidos</span>
             </Link>
 
             <Link
               to="/criar"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-rose-700"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-rose-700"
             >
-              <Plus className="h-3.5 w-3.5" />
+              <Plus className="h-3.5 w-3.5 shrink-0" />
               Nova vitrine
             </Link>
 
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-semibold text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900"
+              className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-semibold text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
             >
-              <LogOut className="h-3.5 w-3.5" />
+              <LogOut className="h-3.5 w-3.5 shrink-0" />
               Sair
             </button>
           </div>
         </div>
+
+        <MobileHeaderDrawer
+          open={mobileMenuOpen}
+          onClose={() => setMobileMenuOpen(false)}
+          eyebrow="Minha conta"
+          title={`Olá, ${firstName}`}
+        >
+          <Link
+            to="/criar"
+            onClick={() => setMobileMenuOpen(false)}
+            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-rose-700"
+          >
+            <Plus className="h-4 w-4 shrink-0" />
+            Nova vitrine
+          </Link>
+
+          <Link
+            to="/meus-pedidos"
+            onClick={() => setMobileMenuOpen(false)}
+            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+          >
+            <ShoppingBag className="h-4 w-4 shrink-0" />
+            Meus Pedidos
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              handleLogout();
+            }}
+            className="flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+          >
+            <LogOut className="h-4 w-4 shrink-0" />
+            Sair da conta
+          </button>
+        </MobileHeaderDrawer>
       </header>
 
       <main className="mx-auto mt-8 max-w-5xl px-4">
         <GlobalAnnouncementBanner />
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-zinc-900">
+            <h1 className="text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50">
               Minhas Vitrines ({catalogs.length})
             </h1>
-            <p className="mt-0.5 text-xs text-zinc-500">
+            <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
               Copie o link para divulgar, edite produtos ou renove o prazo de validade.
             </p>
           </div>
         </div>
 
         {error && (
-          <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
+          <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700 dark:border-rose-500/30 dark:bg-rose-950/30 dark:text-rose-300">
             {error}
           </div>
         )}
 
         {catalogs.length === 0 ? (
-          <div className="mt-8 rounded-2xl border border-dashed border-zinc-300 bg-white p-10 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
+          <div className="mt-8 rounded-2xl border border-dashed border-zinc-300 bg-white p-10 text-center dark:border-zinc-800 dark:bg-zinc-900">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 dark:border dark:border-rose-500/30 dark:bg-rose-950/30 dark:text-rose-400">
               <Store className="h-6 w-6" />
             </div>
-            <h2 className="mt-3 text-base font-extrabold text-zinc-900">
+            <h2 className="mt-3 text-base font-extrabold text-zinc-900 dark:text-zinc-50">
               Você ainda não criou nenhuma vitrine
             </h2>
-            <p className="mx-auto mt-1 max-w-sm text-xs text-zinc-500">
+            <p className="mx-auto mt-1 max-w-sm text-xs text-zinc-500 dark:text-zinc-400">
               Monte sua primeira vitrine de encomendas com fotos, datas de entrega e pagamento no pedido via Pix em 2 minutos.
             </p>
             <Link
@@ -282,7 +334,7 @@ export function MyCatalogsPage() {
               return (
                 <div
                   key={cat.id}
-                  className="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-white p-5 shadow-2xs transition hover:border-zinc-300"
+                  className="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-white p-5 shadow-2xs transition hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700"
                 >
                   <div>
                     {/* Topo do Card: Avatar + Nome + Status */}
@@ -294,7 +346,7 @@ export function MyCatalogsPage() {
                             alt={`Logo da vitrine ${cat.storeName}`}
                             loading="lazy"
                             decoding="async"
-                            className="h-12 w-12 shrink-0 rounded-full border border-zinc-200 object-cover"
+                            className="h-12 w-12 shrink-0 rounded-full border border-zinc-200 object-cover dark:border-zinc-700"
                           />
                         ) : (
                           <div
@@ -304,10 +356,10 @@ export function MyCatalogsPage() {
                           </div>
                         )}
                         <div className="min-w-0">
-                          <h2 className="truncate text-base font-extrabold text-zinc-900">
+                          <h2 className="truncate text-base font-extrabold text-zinc-900 dark:text-zinc-50">
                             {cat.storeName}
                           </h2>
-                          <p className="truncate text-xs text-zinc-500">
+                          <p className="truncate text-xs text-zinc-500 dark:text-zinc-400">
                             /c/{cat.slug} • {cat._count.products}{' '}
                             {cat._count.products === 1 ? 'produto' : 'produtos'}
                           </p>
@@ -315,54 +367,54 @@ export function MyCatalogsPage() {
                       </div>
 
                       {cat.status === 'ACTIVE' && cat.isTrial && (
-                        <span className="shrink-0 rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-bold uppercase text-emerald-800">
+                        <span className="shrink-0 rounded-full border border-emerald-200 bg-emerald-100 px-2.5 py-1 text-[10px] font-bold uppercase text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-950/35 dark:text-emerald-300">
                           {cat.daysLeft != null
                             ? `15 dias grátis • ${cat.daysLeft === 1 ? 'Resta 1 dia' : `Restam ${cat.daysLeft} dias`}`
                             : '15 dias grátis'}
                         </span>
                       )}
                       {cat.status === 'ACTIVE' && !cat.isTrial && (
-                        <span className="shrink-0 rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-bold uppercase text-emerald-800">
+                        <span className="shrink-0 rounded-full border border-emerald-200 bg-emerald-100 px-2.5 py-1 text-[10px] font-bold uppercase text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-950/35 dark:text-emerald-300">
                           {cat.planType === 'PRO' ? 'Ativa • Pro' : 'Ativa'}
                         </span>
                       )}
                       {cat.status === 'DRAFT' && (
-                        <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold uppercase text-amber-800">
+                        <span className="shrink-0 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[10px] font-bold uppercase text-indigo-800 dark:border-indigo-500/30 dark:bg-indigo-950/35 dark:text-indigo-300">
                           Aguardando Pix
                         </span>
                       )}
                       {cat.status === 'EXPIRED' && (
-                        <span className="shrink-0 rounded-full bg-red-100 px-2.5 py-1 text-[10px] font-bold uppercase text-red-700">
+                        <span className="shrink-0 rounded-full border border-rose-200 bg-rose-100 px-2.5 py-1 text-[10px] font-bold uppercase text-rose-700 dark:border-rose-500/30 dark:bg-rose-950/30 dark:text-rose-300">
                           Expirada
                         </span>
                       )}
                     </div>
 
                     {/* Metadados: Validade + Renovações */}
-                    <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-zinc-600">
+                    <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-zinc-600 dark:text-zinc-300">
                       {formattedDate ? (
-                        <span className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-100 px-2.5 py-1 font-medium">
-                          <Calendar className="h-3.5 w-3.5 text-zinc-500" />
+                        <span className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-100 px-2.5 py-1 font-medium dark:bg-zinc-800/70 dark:text-zinc-200">
+                          <Calendar className="h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" />
                           {cat.status === 'EXPIRED'
                             ? `Expirou em ${formattedDate}`
                             : `Válida até ${formattedDate}`}
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 rounded-lg bg-amber-50 px-2.5 py-1 font-medium text-amber-800">
-                          <Sparkles className="h-3.5 w-3.5 text-amber-600" />
+                        <span className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 font-medium text-indigo-800 dark:border-indigo-500/30 dark:bg-indigo-950/35 dark:text-indigo-300">
+                          <Sparkles className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
                           Pague o Pix para ativar sua vitrine
                         </span>
                       )}
 
                       {cat.renewalCount > 0 && (
-                        <span className="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-2.5 py-1 font-semibold text-rose-700">
+                        <span className="inline-flex items-center gap-1 rounded-lg border border-rose-200/70 bg-rose-50 px-2.5 py-1 font-semibold text-rose-700 dark:border-rose-500/30 dark:bg-rose-950/30 dark:text-rose-300">
                           <RefreshCw className="h-3 w-3" />
                           Renovada {cat.renewalCount}x
                         </span>
                       )}
 
                       {cat.billingType === 'CARD_RECURRING' && cat.autoRenew && (
-                        <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-800">
+                        <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-200/70 bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-950/35 dark:text-emerald-300">
                           Cartão • Renovação automática
                         </span>
                       )}
@@ -371,15 +423,31 @@ export function MyCatalogsPage() {
                         !cat.autoRenew &&
                         !cat.isExpired &&
                         formattedDate && (
-                          <span className="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2.5 py-1 font-semibold text-amber-800">
+                          <span className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 font-semibold text-indigo-800 dark:border-indigo-500/30 dark:bg-indigo-950/35 dark:text-indigo-300">
                             Renovação cancelada • Acesso até {formattedDate}
                           </span>
                         )}
                     </div>
 
+                    {(cat.subscriptionStatus === 'PAUSED' ||
+                      cat.subscriptionStatus === 'PAST_DUE') && (
+                      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50/80 px-3 py-2 text-[11px] font-medium text-rose-900 dark:border-rose-500/35 dark:bg-rose-950/35 dark:text-rose-200">
+                        <span>
+                          Falha na renovação automática do cartão. Regularize via Cartão ou Pix para não sair do ar.
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setPlanTargetCatalog(cat)}
+                          className="cursor-pointer rounded-lg bg-rose-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-rose-700"
+                        >
+                          Regularizar
+                        </button>
+                      </div>
+                    )}
+
                     {(cat.status === 'EXPIRED' || cat.isExpired) &&
                       cat.daysLeftToDelete != null && (
-                        <p className="mt-2.5 rounded-xl border border-red-200 bg-red-50/70 px-3 py-2 text-[11px] font-medium text-red-700">
+                        <p className="mt-2.5 rounded-xl border border-rose-200 bg-rose-50/70 px-3 py-2 text-[11px] font-medium text-rose-700 dark:border-rose-500/30 dark:bg-rose-950/30 dark:text-rose-300">
                           Expirada • Será apagada permanentemente em{' '}
                           <strong>
                             {cat.daysLeftToDelete}{' '}
@@ -391,7 +459,7 @@ export function MyCatalogsPage() {
                   </div>
 
                   {/* Botões de Ação Direta */}
-                  <div className="mt-5 space-y-2 border-t border-zinc-100 pt-4">
+                  <div className="mt-5 space-y-2 border-t border-zinc-100 pt-4 dark:border-zinc-800">
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                       {/* Copiar Link da Vitrine + Abrir */}
                       <div className="flex gap-1.5">
@@ -417,7 +485,7 @@ export function MyCatalogsPage() {
                           target="_blank"
                           rel="noreferrer"
                           title="Abrir Vitrine em nova aba"
-                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-700 transition hover:bg-zinc-50"
+                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
                         >
                           <ExternalLink className="h-3.5 w-3.5" />
                         </a>
@@ -426,9 +494,9 @@ export function MyCatalogsPage() {
                       {/* Painel de Gestão (Pedidos, Financeiro e Catálogo) */}
                       <Link
                         to={`/painel/${cat.id}`}
-                        className="flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-300 bg-white px-3 text-xs font-bold text-zinc-800 transition hover:bg-zinc-50"
+                        className="flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-300 bg-white px-3 text-xs font-bold text-zinc-800 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
                       >
-                        <PenLine className="h-3.5 w-3.5 shrink-0 text-zinc-600" />
+                        <PenLine className="h-3.5 w-3.5 shrink-0 text-zinc-600 dark:text-zinc-300" />
                         Gerenciar
                       </Link>
                     </div>
@@ -444,9 +512,9 @@ export function MyCatalogsPage() {
                             themeColor: cat.themeColor,
                           })
                         }
-                        className="flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs font-bold text-zinc-700 transition hover:bg-zinc-100 hover:text-zinc-900"
+                        className="flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs font-bold text-zinc-700 transition hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800/70 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
                       >
-                        <QrCode className="h-3.5 w-3.5 text-zinc-500" />
+                        <QrCode className="h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" />
                         Divulgar / QR Code
                       </button>
                     )}
@@ -462,8 +530,8 @@ export function MyCatalogsPage() {
                           : cat.billingType === 'CARD_RECURRING' &&
                               !cat.autoRenew &&
                               !cat.isExpired
-                            ? 'border border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100'
-                            : 'border border-rose-200 bg-rose-50/70 text-rose-700 hover:bg-rose-100'
+                            ? 'border border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700'
+                            : 'border border-rose-200 bg-rose-50/70 text-rose-700 hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-950/30 dark:text-rose-300 dark:hover:bg-rose-950/50'
                       }`}
                     >
                       {isRenewing ? (
@@ -493,8 +561,15 @@ export function MyCatalogsPage() {
         <PlanSelectorModal
           storeName={planTargetCatalog.storeName}
           initialPlan={
-            planTargetCatalog.planType === 'PRO' ? 'PRO_30' : 'ESSENTIAL_30'
+            planTargetCatalog.isTrial
+              ? planTargetCatalog._count.products > 20
+                ? 'PRO_365'
+                : 'PRO_30'
+              : planTargetCatalog.planType === 'PRO'
+                ? 'PRO_30'
+                : 'ESSENTIAL_30'
           }
+          currentProductsCount={planTargetCatalog._count.products}
           currentPlanType={planTargetCatalog.planType}
           hasActiveDays={Boolean(
             !planTargetCatalog.isExpired && planTargetCatalog.expiresAt

@@ -74,14 +74,17 @@ export function ThemedButton(props: ThemedButtonProps) {
     };
   } else if (variant === 'secondary' && !highlighted) {
     computedStyle = {
-      backgroundColor:
-        isHovered && !disabled
-          ? hexToRgba(resolvedTheme.textColor, 0.06)
-          : resolvedTheme.surfaceColor,
+      backgroundColor: resolvedTheme.surfaceColor,
       borderWidth: '1px',
       borderStyle: 'solid',
       borderColor: resolvedTheme.borderColor,
       color: resolvedTheme.textColor,
+      filter:
+        isHovered && !disabled
+          ? resolvedTheme.isDark
+            ? 'brightness(1.22)'
+            : 'brightness(0.97)'
+          : undefined,
     };
   } else {
     computedStyle = {
@@ -90,7 +93,12 @@ export function ThemedButton(props: ThemedButtonProps) {
       borderStyle: 'solid',
       borderColor: 'transparent',
       color: resolvedTheme.textOnPrimary,
-      filter: isHovered && !disabled ? 'brightness(0.95)' : undefined,
+      filter:
+        isHovered && !disabled
+          ? resolvedTheme.isDark
+            ? 'brightness(1.08)'
+            : 'brightness(0.95)'
+          : undefined,
     };
   }
 

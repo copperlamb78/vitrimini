@@ -3,7 +3,35 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#E11D48" />
+    <meta name="theme-color" content="#FFFFFF" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('vitrimini-theme');
+          var prefersDark =
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme =
+            saved === 'dark' || saved === 'light'
+              ? saved
+              : prefersDark
+                ? 'dark'
+                : 'light';
+          var root = document.documentElement;
+          if (theme === 'dark') {
+            root.classList.add('dark');
+            root.style.colorScheme = 'dark';
+          } else {
+            root.classList.remove('dark');
+            root.style.colorScheme = 'light';
+          }
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) {
+            meta.setAttribute('content', theme === 'dark' ? '#09090B' : '#FFFFFF');
+          }
+        } catch (e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://api.vitrimini.com.br" crossorigin />
     <link rel="preconnect" href="https://cdn.vitrimini.com.br" crossorigin />
     <link rel="icon" type="image/png" href="/favicon.png" />
@@ -88,6 +116,19 @@
         },
         {
           "@context": "https://schema.org",
+          "@type": "VideoObject",
+          "name": "Conheça o VitriMini em 2 minutos",
+          "description": "Veja na prática como seu cliente faz o pedido e como você recebe no WhatsApp ou no painel.",
+          "thumbnailUrl": [
+            "https://i.ytimg.com/vi/Cx0JazLOFX8/maxresdefault.jpg",
+            "https://i.ytimg.com/vi/Cx0JazLOFX8/hqdefault.jpg"
+          ],
+          "uploadDate": "2026-11-29T00:00:00-03:00",
+          "contentUrl": "https://youtu.be/Cx0JazLOFX8",
+          "embedUrl": "https://www.youtube-nocookie.com/embed/Cx0JazLOFX8"
+        },
+        {
+          "@context": "https://schema.org",
           "@type": "FAQPage",
           "mainEntity": [
             {
@@ -127,15 +168,15 @@
               "name": "Vocês cobram alguma comissão sobre as vendas da minha vitrine?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Zero comissão. Todo o valor das suas vendas vai 100% para você, direto na sua conta pela sua própria chave Pix ou pela sua conta do Mercado Pago conectada no Plano Pro."
+                "text": "Zero comissão. Todo o valor das suas vendas vai 100% para você, direto na sua conta pela sua própria chave Pix ou pela sua conta do Mercado Pago conectada (disponível em todos os planos, inclusive no Essencial)."
               }
             },
             {
               "@type": "Question",
-              "name": "O que vem no Plano Pro com VitriLink e Mercado Pago?",
+              "name": "Qual a diferença entre o Plano Essencial e o Plano Pro?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Por apenas R$ 5,00 a mais por mês em relação ao Essencial, o Plano Pro libera o VitriLink (sua página de links para a bio do Instagram e TikTok com capa e cartões com foto) e a integração direta com o Mercado Pago para receber via Pix e Cartão de Crédito com confirmação e baixa automática no painel."
+                "text": "O Plano Essencial (R$ 9,90/mês) já inclui vitrine completa e integração com o Mercado Pago (Pix e Cartão) para até 20 produtos e 3 categorias. Já o Plano Pro (R$ 14,90/mês ou R$ 149,00/ano com 2 meses grátis) libera produtos e categorias ilimitados além do VitriLink exclusivo para a bio do Instagram e TikTok."
               }
             },
             {
@@ -151,15 +192,15 @@
               "name": "Consigo alterar preços, datas e turnos ou marcar um produto como esgotado?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Sim. Pelo painel da vitrine você pode pausar itens esgotados em 1 toque, mudar preços, configurar agendamento por data e turno para entregas ou retiradas e adicionar novos produtos quando quiser."
+                "text": "Sim. Pelo painel da vitrine você pode pausar itens esgotados em 1 toque, mudar preços, configurar agendamento por data e turno para entregas ou retiradas e organizar seus itens em categorias."
               }
             },
             {
               "@type": "Question",
-              "name": "Existe limite de quantos produtos posso cadastrar na minha vitrine?",
+              "name": "Existe limite de quantos produtos e categorias posso cadastrar na minha vitrine?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Não há limite. Você pode cadastrar quantos doces, marmitas, roupas, kits ou produtos sob encomenda desejar, todos com foto, descrição e preço."
+                "text": "No Plano Essencial você pode cadastrar até 20 produtos e 3 categorias (já com Mercado Pago incluso). Nos 15 dias grátis e no Plano Pro (Mensal ou Anual), os produtos e categorias são ilimitados."
               }
             }
           ]

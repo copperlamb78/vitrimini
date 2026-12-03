@@ -6,8 +6,8 @@ import {
   exchangeMpCodeForTokens,
   fetchMerchantMpPayment,
   fetchMpUserId,
-  hasProFeatures,
 } from './mpOAuth.service.js';
+import { getCatalogEntitlements } from './entitlements.service.js';
 import {
   getFrontendBaseUrl,
   sendNewOrderEmail,
@@ -40,10 +40,10 @@ export async function connectMerchantMp(catalogId: string, userId: string) {
     throw new AppError(404, FRIENDLY_ERRORS.NOT_FOUND);
   }
 
-  if (!hasProFeatures(catalog)) {
+  if (!getCatalogEntitlements(catalog).canUseMercadoPago) {
     throw new AppError(
       403,
-      'O pagamento online automático faz parte do Plano Pro (ou dos 15 dias grátis).'
+      'Ative ou renove sua vitrine para conectar o Mercado Pago.'
     );
   }
 
@@ -142,10 +142,10 @@ export async function toggleMerchantMpOnlinePayment(params: {
     throw new AppError(404, FRIENDLY_ERRORS.NOT_FOUND);
   }
 
-  if (params.enabled && !hasProFeatures(catalog)) {
+  if (params.enabled && !getCatalogEntitlements(catalog).canUseMercadoPago) {
     throw new AppError(
       403,
-      'O pagamento online automático faz parte do Plano Pro.'
+      'Ative ou renove sua vitrine para ativar o pagamento online.'
     );
   }
 
@@ -178,10 +178,10 @@ export async function updateMerchantMpPaymentMethods(params: {
     throw new AppError(404, FRIENDLY_ERRORS.NOT_FOUND);
   }
 
-  if (!hasProFeatures(catalog)) {
+  if (!getCatalogEntitlements(catalog).canUseMercadoPago) {
     throw new AppError(
       403,
-      'O pagamento online automático faz parte do Plano Pro.'
+      'Ative ou renove sua vitrine para configurar o Mercado Pago.'
     );
   }
 

@@ -9,19 +9,19 @@ const VARIANT_STYLES: Record<
   { box: string; icon: typeof Info }
 > = {
   INFO: {
-    box: 'border-sky-200 bg-sky-50 text-sky-950',
+    box: 'border-sky-200 bg-sky-50 text-sky-950 dark:border-sky-500/30 dark:bg-sky-950/35 dark:text-sky-200',
     icon: Info,
   },
   WARNING: {
-    box: 'border-amber-200 bg-amber-50 text-amber-950',
+    box: 'border-rose-200 bg-rose-50 text-rose-950 dark:border-rose-500/30 dark:bg-rose-950/35 dark:text-rose-200',
     icon: AlertTriangle,
   },
   SUCCESS: {
-    box: 'border-emerald-200 bg-emerald-50 text-emerald-950',
+    box: 'border-emerald-200 bg-emerald-50 text-emerald-950 dark:border-emerald-500/30 dark:bg-emerald-950/35 dark:text-emerald-200',
     icon: CheckCircle2,
   },
   PROMO: {
-    box: 'border-rose-200 bg-rose-50 text-rose-950',
+    box: 'border-indigo-200 bg-indigo-50 text-indigo-950 dark:border-indigo-500/30 dark:bg-indigo-950/35 dark:text-indigo-200',
     icon: Sparkles,
   },
 };
@@ -91,7 +91,7 @@ export function GlobalAnnouncementBanner() {
               {announcement.ctaUrl.startsWith('/') ? (
                 <Link
                   to={announcement.ctaUrl}
-                  className="inline-flex cursor-pointer items-center rounded-lg bg-zinc-900 px-3 py-1 text-xs font-bold text-white hover:bg-zinc-800"
+                  className="inline-flex cursor-pointer items-center rounded-lg bg-zinc-900 px-3 py-1 text-xs font-bold text-white hover:bg-zinc-800 dark:bg-rose-600 dark:hover:bg-rose-700"
                 >
                   {announcement.ctaLabel}
                 </Link>
@@ -100,7 +100,7 @@ export function GlobalAnnouncementBanner() {
                   href={announcement.ctaUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex cursor-pointer items-center rounded-lg bg-zinc-900 px-3 py-1 text-xs font-bold text-white hover:bg-zinc-800"
+                  className="inline-flex cursor-pointer items-center rounded-lg bg-zinc-900 px-3 py-1 text-xs font-bold text-white hover:bg-zinc-800 dark:bg-rose-600 dark:hover:bg-rose-700"
                 >
                   {announcement.ctaLabel}
                 </a>
@@ -114,7 +114,7 @@ export function GlobalAnnouncementBanner() {
           type="button"
           onClick={handleDismiss}
           aria-label="Fechar aviso"
-          className="cursor-pointer rounded-lg p-1 opacity-70 transition hover:bg-black/5 hover:opacity-100"
+          className="cursor-pointer rounded-lg p-1 opacity-70 transition hover:bg-zinc-900/5 hover:opacity-100 dark:hover:bg-white/10"
         >
           <X className="h-4 w-4" />
         </button>

@@ -9,14 +9,17 @@ import {
   cancelOwnedCatalogSubscriptionDb,
   confirmAuthorizedSubscriptionPaymentTx,
   confirmCatalogPaymentTx,
+  createCatalogCategoryDb,
   createCatalogPaymentRecord,
   createDraftCatalog,
   createTrialCatalogTx,
+  deleteCatalogCategoryDb,
   findCatalogByIdForWebhook,
   findCatalogByPreapprovalOrRefForWebhook,
   findCatalogPaymentByGatewayId,
   findFallbackPendingPaymentForWebhook,
   findOwnedCatalogById,
+  findOwnedCatalogCategoriesForCheck,
   findOwnedCatalogDetail,
   findOwnedCatalogIdByEditToken,
   findOwnedCatalogPaymentForStatus,
@@ -29,8 +32,11 @@ import {
   findUserCatalogsAndTrialFlag,
   findUserEmailById,
   markOwnedCatalogExpired,
+  persistInitialCategoriesAndProductsTx,
   PreparedProductPersistenceItem,
+  reorderCatalogCategoriesDb,
   savePendingPreapprovalOnCatalog,
+  updateCatalogCategoryDb,
   updateCatalogSubscriptionFieldsForWebhook,
   updateOwnedCatalogAndProductsTx,
   updateOwnedCatalogPaymentId,
@@ -42,8 +48,15 @@ import {
 import {
   sendCatalogPublishedEmail,
   sendCatalogRenewedEmail,
+  sendSubscriptionPaymentFailedEmail,
 } from './email.service.js';
 import { hasProFeatures } from './mpOAuth.service.js';
+import {
+  assertCategoryCreateLimit,
+  assertProductLimitForCatalog,
+  getCatalogEntitlements,
+  PRO_TECHNICAL_MAX_CATEGORIES,
+} from './entitlements.service.js';
 import {
   addCalendarMonths,
   calculateCardFeeFallback,
@@ -251,6 +264,7 @@ export interface CreateCatalogServiceInput {
   userId: string;
   userEmail: string;
   meta: z.infer<typeof catalogMetadataSchema>;
+  validatedCategories?: string[];
   validatedProducts: Array<z.infer<typeof productInputSchema>>;
   planCode?: unknown;
   couponCode?: string;
@@ -258,17 +272,43 @@ export interface CreateCatalogServiceInput {
   files: Express.Multer.File[];
 }
 
+function normalizeUniqueCategories(rawNames: string[] = []): Array<{
+  name: string;
+  orderIndex: number;
+}> {
+  const seen = new Set<string>();
+  const result: Array<{ name: string; orderIndex: number }> = [];
+  for (const raw of rawNames) {
+    const trimmed = raw.trim();
+    if (!trimmed) continue;
+    const key = trimmed.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push({ name: trimmed, orderIndex: result.length });
+  }
+  return result;
+}
+
 export async function createCatalog(input: CreateCatalogServiceInput) {
   const {
     userId,
     userEmail,
     meta,
+    validatedCategories,
     validatedProducts,
     planCode,
     couponCode,
     deferPayment,
     files,
   } = input;
+
+  const initialCategories = normalizeUniqueCategories(validatedCategories);
+  if (initialCategories.length > PRO_TECHNICAL_MAX_CATEGORIES) {
+    throw new AppError(
+      400,
+      `Limite técnico máximo de ${PRO_TECHNICAL_MAX_CATEGORIES} categorias por vitrine excedido.`
+    );
+  }
 
   const fileByField = new Map<string, Express.Multer.File>();
   for (const file of files) {
@@ -304,6 +344,7 @@ export async function createCatalog(input: CreateCatalogServiceInput) {
           imageUrl,
           orderIndex: p.orderIndex ?? index,
           available: parseBoolean(p.available, true),
+          categoryName: p.categoryName ?? null,
         };
       })
     );
@@ -311,6 +352,27 @@ export async function createCatalog(input: CreateCatalogServiceInput) {
     const slug = await generateUniqueSlug(meta.storeName);
     const planDef = resolvePlanDefinition(planCode);
     const amountCents = planDef.amountCents;
+
+    if (!couponCode?.trim()) {
+      const { dbUser: precheckUser, existingTrialByWhatsapp: precheckTrial } =
+        await findTrialEligibilityData(userId, meta.whatsapp);
+      const willUseTrial = Boolean(
+        precheckUser && !precheckUser.hasUsedTrial && !precheckTrial
+      );
+      if (!willUseTrial && planDef.planType === 'ESSENTIAL') {
+        assertProductLimitForCatalog({
+          isProTier: false,
+          existingProductIds: new Set<string>(),
+          incomingProductIds: validatedProducts.map(() => undefined),
+        });
+        if (initialCategories.length > 0) {
+          assertCategoryCreateLimit({
+            isProTier: false,
+            currentCategoryCount: initialCategories.length - 1,
+          });
+        }
+      }
+    }
 
     if (couponCode && couponCode.trim()) {
       const { redeemCouponTx } = await import('./adminGrowth.service.js');
@@ -335,10 +397,16 @@ export async function createCatalog(input: CreateCatalogServiceInput) {
             paymentNotice: meta.paymentNotice,
             deliveryDates: meta.deliveryDates.filter(Boolean),
             notes: meta.notes,
-            products: { create: productsData },
           },
           select: { id: true, slug: true, editToken: true },
         });
+
+        await persistInitialCategoriesAndProductsTx(
+          tx,
+          created.id,
+          initialCategories,
+          productsData
+        );
 
         const coupon = await redeemCouponTx({
           tx,
@@ -401,6 +469,7 @@ export async function createCatalog(input: CreateCatalogServiceInput) {
         paymentNotice: meta.paymentNotice,
         deliveryDates: meta.deliveryDates.filter(Boolean),
         notes: meta.notes,
+        categories: initialCategories,
         products: productsData,
       });
 
@@ -430,6 +499,7 @@ export async function createCatalog(input: CreateCatalogServiceInput) {
       paymentNotice: meta.paymentNotice,
       deliveryDates: meta.deliveryDates.filter(Boolean),
       notes: meta.notes,
+      categories: initialCategories,
       products: productsData,
     });
 
@@ -705,6 +775,23 @@ export async function syncCatalogSubscriptionForOwner(
           });
         }
       } else if (
+        mpStatus === 'paused' &&
+        catalog.mpPreapprovalId === targetPreapprovalId &&
+        catalog.subscriptionStatus !== 'PAUSED'
+      ) {
+        await updateCatalogSubscriptionFieldsForWebhook({
+          catalogId: catalog.id,
+          userId: catalog.userId,
+          data: {
+            subscriptionStatus: 'PAUSED',
+          },
+        });
+        void notifySubscriptionPaymentFailedSafe({
+          catalogId: catalog.id,
+          userId: catalog.userId,
+          storeName: catalog.storeName,
+        });
+      } else if (
         mpStatus === 'cancelled' &&
         catalog.mpPreapprovalId === targetPreapprovalId &&
         catalog.subscriptionStatus !== 'CANCELLED'
@@ -739,6 +826,7 @@ export async function syncCatalogSubscriptionForOwner(
     canceledAt: fresh.canceledAt,
     nextBillingAt: fresh.nextBillingAt,
     hasProAccess: hasProFeatures(fresh),
+    entitlements: getCatalogEntitlements(fresh),
   };
 }
 
@@ -781,6 +869,7 @@ export async function getMyCatalogs(userId: string) {
       daysLeftToDelete,
       mpConnected: Boolean(catMpUserId),
       hasProAccess: hasProFeatures(cat),
+      entitlements: getCatalogEntitlements(cat),
     };
   });
 
@@ -982,6 +1071,11 @@ async function handleSubscriptionPreapprovalWebhook(preapprovalId: string) {
         subscriptionStatus: 'PAUSED',
       },
     });
+    void notifySubscriptionPaymentFailedSafe({
+      catalogId: catalog.id,
+      userId: catalog.userId,
+      storeName: catalog.storeName,
+    });
     return;
   }
 
@@ -1138,6 +1232,29 @@ async function confirmSubscriptionCharge(params: {
   }
 }
 
+async function notifySubscriptionPaymentFailedSafe(params: {
+  catalogId: string;
+  userId: string;
+  storeName: string;
+}) {
+  try {
+    const { prisma } = await import('../lib/prisma.js');
+    const owner = await prisma.user.findUnique({
+      where: { id: params.userId },
+      select: { email: true, name: true },
+    });
+    if (!owner?.email) return;
+    await sendSubscriptionPaymentFailedEmail({
+      to: owner.email,
+      name: owner.name || 'Lojista',
+      storeName: params.storeName,
+      catalogId: params.catalogId,
+    });
+  } catch (err) {
+    console.error('[Subscription Payment Failed Email Error]:', err);
+  }
+}
+
 async function handleSubscriptionAuthorizedPaymentWebhook(
   authorizedPaymentId: string
 ) {
@@ -1150,9 +1267,6 @@ async function handleSubscriptionAuthorizedPaymentWebhook(
     authPayment.status ||
     ''
   ).toLowerCase();
-  if (rawStatus !== 'processed' && rawStatus !== 'approved') {
-    return;
-  }
 
   const preapprovalId = authPayment.preapproval_id
     ? String(authPayment.preapproval_id)
@@ -1172,6 +1286,26 @@ async function handleSubscriptionAuthorizedPaymentWebhook(
     parsedRefUuid?.success ? parsedRefUuid.data : undefined
   );
   if (!catalog) return;
+
+  if (rawStatus === 'rejected') {
+    await updateCatalogSubscriptionFieldsForWebhook({
+      catalogId: catalog.id,
+      userId: catalog.userId,
+      data: {
+        subscriptionStatus: 'PAST_DUE',
+      },
+    });
+    void notifySubscriptionPaymentFailedSafe({
+      catalogId: catalog.id,
+      userId: catalog.userId,
+      storeName: catalog.storeName,
+    });
+    return;
+  }
+
+  if (rawStatus !== 'processed' && rawStatus !== 'approved') {
+    return;
+  }
 
   const canonicalPaymentId = authPayment.payment?.id
     ? String(authPayment.payment.id)
@@ -1193,7 +1327,8 @@ async function handleMercadoPagoPaymentWebhookForSubscription(
   const mpPayment = await fetchMercadoPagoPayment(paymentId);
   if (!mpPayment) return false;
 
-  if (mpPayment.status?.toLowerCase() !== 'approved') {
+  const mpPaymentStatus = mpPayment.status?.toLowerCase();
+  if (mpPaymentStatus !== 'approved' && mpPaymentStatus !== 'rejected') {
     return false;
   }
 
@@ -1215,6 +1350,25 @@ async function handleMercadoPagoPaymentWebhookForSubscription(
     parsedRefUuid?.success ? parsedRefUuid.data : undefined
   );
   if (!catalog) return false;
+
+  if (mpPaymentStatus === 'rejected') {
+    if (catalog.billingType === 'CARD_RECURRING' || Boolean(preapprovalId)) {
+      await updateCatalogSubscriptionFieldsForWebhook({
+        catalogId: catalog.id,
+        userId: catalog.userId,
+        data: {
+          subscriptionStatus: 'PAST_DUE',
+        },
+      });
+      void notifySubscriptionPaymentFailedSafe({
+        catalogId: catalog.id,
+        userId: catalog.userId,
+        storeName: catalog.storeName,
+      });
+      return true;
+    }
+    return false;
+  }
 
   const isSubscriptionCatalog =
     Boolean(preapprovalId) ||
@@ -1482,7 +1636,7 @@ export async function getPublicStoreBySlug(params: {
     notes: catalog.notes,
     expiresAt: catalog.expiresAt,
     onlinePaymentAvailable:
-      hasProFeatures(catalog) &&
+      getCatalogEntitlements(catalog).canUseMercadoPago &&
       catalog.onlinePaymentEnabled &&
       Boolean(catalog.mpAccessToken) &&
       (catalog.mpAcceptPix || catalog.mpAcceptCard),
@@ -1493,6 +1647,7 @@ export async function getPublicStoreBySlug(params: {
       (catalog.bioLinksConfig as { enabled?: boolean } | null)?.enabled === true
         ? catalog.bioLinksConfig
         : null,
+    categories: catalog.categories,
     products: catalog.products,
   };
 }
@@ -1528,6 +1683,7 @@ export async function getOwnedCatalogDetail(
     storeAppearance: extractStoreAppearance(catalog.bioLinksConfig),
     mpConnected: Boolean(catMpUserId),
     hasProAccess: hasProFeatures(catalog),
+    entitlements: getCatalogEntitlements(catalog),
   };
 }
 
@@ -1570,6 +1726,24 @@ export async function updateOwnedCatalog(params: {
   const existing = await findOwnedCatalogWithProducts(lookup);
   if (!existing) {
     throw new AppError(404, FRIENDLY_ERRORS.NOT_FOUND);
+  }
+
+  if (payload.incomingProducts) {
+    assertProductLimitForCatalog({
+      isProTier: existing.planType === 'PRO' || existing.isTrial,
+      existingProductIds: new Set(existing.products.map((p) => p.id)),
+      incomingProductIds: payload.incomingProducts.map((p) => p.id),
+    });
+
+    const allowedCategoryIds = new Set(existing.categories.map((c) => c.id));
+    for (const p of payload.incomingProducts) {
+      if (p.categoryId && !allowedCategoryIds.has(p.categoryId)) {
+        throw new AppError(
+          400,
+          'Uma das categorias selecionadas não pertence a esta vitrine.'
+        );
+      }
+    }
   }
 
   const notifyOrderByEmail =
@@ -1812,6 +1986,7 @@ export async function updateOwnedCatalog(params: {
                   imageUrl,
                   orderIndex: p.orderIndex ?? index,
                   available: parseBoolean(p.available, true),
+                  categoryId: p.categoryId ?? null,
                 },
               };
             })
@@ -1913,4 +2088,174 @@ export async function updateOwnedCatalog(params: {
     }
     throw innerErr;
   }
+}
+
+function isPrismaUniqueError(err: unknown): boolean {
+  return (
+    typeof err === 'object' &&
+    err !== null &&
+    'code' in err &&
+    (err as { code?: unknown }).code === 'P2002'
+  );
+}
+
+export async function createCatalogCategory(params: {
+  catalogId: string;
+  userId: string;
+  name: string;
+}) {
+  const catalog = await findOwnedCatalogCategoriesForCheck(
+    params.catalogId,
+    params.userId
+  );
+  if (!catalog) {
+    throw new AppError(404, FRIENDLY_ERRORS.NOT_FOUND);
+  }
+
+  assertCategoryCreateLimit({
+    isProTier: catalog.planType === 'PRO' || catalog.isTrial,
+    currentCategoryCount: catalog.categories.length,
+  });
+
+  const cleanName = params.name.trim();
+  const duplicate = catalog.categories.some(
+    (c) => c.name.trim().toLowerCase() === cleanName.toLowerCase()
+  );
+  if (duplicate) {
+    throw new AppError(400, 'Já existe uma categoria com esse nome nesta vitrine.');
+  }
+
+  const nextOrderIndex =
+    catalog.categories.length > 0
+      ? Math.max(...catalog.categories.map((c) => c.orderIndex)) + 1
+      : 0;
+
+  try {
+    return await createCatalogCategoryDb({
+      catalogId: catalog.id,
+      name: cleanName,
+      orderIndex: nextOrderIndex,
+    });
+  } catch (err) {
+    if (isPrismaUniqueError(err)) {
+      throw new AppError(400, 'Já existe uma categoria com esse nome nesta vitrine.');
+    }
+    throw err;
+  }
+}
+
+export async function updateCatalogCategory(params: {
+  catalogId: string;
+  categoryId: string;
+  userId: string;
+  name?: string;
+  orderIndex?: number;
+}) {
+  const catalog = await findOwnedCatalogCategoriesForCheck(
+    params.catalogId,
+    params.userId
+  );
+  if (!catalog) {
+    throw new AppError(404, FRIENDLY_ERRORS.NOT_FOUND);
+  }
+
+  const target = catalog.categories.find((c) => c.id === params.categoryId);
+  if (!target) {
+    throw new AppError(404, 'Categoria não encontrada nesta vitrine.');
+  }
+
+  const cleanName = params.name !== undefined ? params.name.trim() : undefined;
+  if (cleanName !== undefined) {
+    const duplicate = catalog.categories.some(
+      (c) =>
+        c.id !== target.id &&
+        c.name.trim().toLowerCase() === cleanName.toLowerCase()
+    );
+    if (duplicate) {
+      throw new AppError(
+        400,
+        'Já existe outra categoria com esse nome nesta vitrine.'
+      );
+    }
+  }
+
+  try {
+    return await updateCatalogCategoryDb({
+      catalogId: catalog.id,
+      categoryId: target.id,
+      name: cleanName,
+      orderIndex: params.orderIndex,
+    });
+  } catch (err) {
+    if (isPrismaUniqueError(err)) {
+      throw new AppError(
+        400,
+        'Já existe outra categoria com esse nome nesta vitrine.'
+      );
+    }
+    throw err;
+  }
+}
+
+export async function reorderCatalogCategories(params: {
+  catalogId: string;
+  userId: string;
+  orderedIds: string[];
+}) {
+  const catalog = await findOwnedCatalogCategoriesForCheck(
+    params.catalogId,
+    params.userId
+  );
+  if (!catalog) {
+    throw new AppError(404, FRIENDLY_ERRORS.NOT_FOUND);
+  }
+
+  const allowedIds = new Set(catalog.categories.map((c) => c.id));
+  const seen = new Set<string>();
+  const validOrderedIds: string[] = [];
+
+  for (const id of params.orderedIds) {
+    if (!allowedIds.has(id)) {
+      throw new AppError(400, 'Categoria inválida para esta vitrine.');
+    }
+    if (!seen.has(id)) {
+      seen.add(id);
+      validOrderedIds.push(id);
+    }
+  }
+
+  for (const existingCat of catalog.categories) {
+    if (!seen.has(existingCat.id)) {
+      validOrderedIds.push(existingCat.id);
+    }
+  }
+
+  return reorderCatalogCategoriesDb({
+    catalogId: catalog.id,
+    orderedIds: validOrderedIds,
+  });
+}
+
+export async function deleteCatalogCategory(params: {
+  catalogId: string;
+  categoryId: string;
+  userId: string;
+}) {
+  const catalog = await findOwnedCatalogCategoriesForCheck(
+    params.catalogId,
+    params.userId
+  );
+  if (!catalog) {
+    throw new AppError(404, FRIENDLY_ERRORS.NOT_FOUND);
+  }
+
+  const target = catalog.categories.find((c) => c.id === params.categoryId);
+  if (!target) {
+    throw new AppError(404, 'Categoria não encontrada nesta vitrine.');
+  }
+
+  return deleteCatalogCategoryDb({
+    catalogId: catalog.id,
+    categoryId: target.id,
+  });
 }

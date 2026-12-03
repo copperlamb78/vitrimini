@@ -162,7 +162,55 @@ export const productInputSchema = z.object({
   imageField: z.string().max(50).optional(),
   orderIndex: z.number().int().min(0).max(10000).optional(),
   available: z.union([z.boolean(), z.string(), z.number()]).optional(),
+  categoryId: z
+    .string()
+    .uuid('Categoria inválida.')
+    .nullable()
+    .optional(),
+  categoryName: z
+    .string()
+    .transform(sanitizePlainText)
+    .pipe(z.string().trim().max(40, 'Nome da categoria muito longo.'))
+    .nullable()
+    .optional(),
 });
+
+export const categoryNameSchema = z
+  .string()
+  .transform(sanitizePlainText)
+  .pipe(
+    z
+      .string()
+      .trim()
+      .min(2, 'O nome da categoria deve ter pelo menos 2 caracteres.')
+      .max(40, 'O nome da categoria deve ter no máximo 40 caracteres.')
+  );
+
+export const createCategorySchema = z.object({
+  name: categoryNameSchema,
+});
+
+export const updateCategorySchema = z
+  .object({
+    name: categoryNameSchema.optional(),
+    orderIndex: z.number().int().min(0).max(10000).optional(),
+  })
+  .refine((data) => data.name !== undefined || data.orderIndex !== undefined, {
+    message: 'Informe ao menos um campo para atualizar a categoria.',
+  });
+
+export const reorderCategoriesSchema = z.object({
+  orderedIds: z
+    .array(z.string().uuid('ID de categoria inválido.'))
+    .min(1, 'Informe a ordem das categorias.')
+    .max(50, 'Limite máximo de categorias excedido.'),
+});
+
+export const createCategoriesInputSchema = z
+  .array(categoryNameSchema)
+  .max(50, 'Limite técnico máximo de 50 categorias excedido.')
+  .optional()
+  .default([]);
 
 export const buttonShapeSchema = z.enum(['professional', 'modern', 'relaxed']);
 export const buttonFillSchema = z.enum(['solid', 'outline']);

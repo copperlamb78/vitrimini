@@ -16,10 +16,15 @@ export function ThemeSelector({ value, onChange }: ThemeSelectorProps) {
             key={palette.id}
             type="button"
             onClick={() => onChange(palette.id)}
+            style={
+              selected
+                ? { borderColor: palette.hex }
+                : undefined
+            }
             className={`flex items-center gap-2.5 rounded-xl border px-3 py-2 text-left transition ${
               selected
-                ? `${palette.softBorder} ${palette.softBg} ${palette.softText}`
-                : 'border-stone-200 bg-white text-stone-700 hover:bg-stone-50'
+                ? `${palette.softBorder} ${palette.softBg} ${palette.softText} dark:bg-zinc-800 dark:text-zinc-50`
+                : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800/70 dark:text-zinc-200 dark:hover:bg-zinc-800'
             }`}
           >
             <span
@@ -30,7 +35,9 @@ export function ThemeSelector({ value, onChange }: ThemeSelectorProps) {
             </span>
             <span
               className={`truncate text-xs font-semibold ${
-                selected ? palette.softText : 'text-stone-800'
+                selected
+                  ? `${palette.softText} dark:text-zinc-50`
+                  : 'text-zinc-800 dark:text-zinc-200'
               }`}
             >
               {palette.name}

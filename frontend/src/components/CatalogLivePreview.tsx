@@ -9,6 +9,10 @@ import {
   hexToRgba,
   resolveStoreTheme,
 } from '../utils/storeTheme';
+import {
+  buildCategorySections,
+  type CategoryGroupItem,
+} from '../utils/categoryGrouping';
 import logoIcon from '../assets/logo-icon.png';
 
 export interface PreviewProductItem {
@@ -18,6 +22,7 @@ export interface PreviewProductItem {
   priceInput: string;
   available: boolean;
   imageUrl?: string | null;
+  categoryId?: string | null;
 }
 
 interface CatalogLivePreviewProps {
@@ -31,6 +36,7 @@ interface CatalogLivePreviewProps {
   notes: string;
   pickupAddress: string;
   deliveryEstimate: string;
+  categories?: CategoryGroupItem[];
   products: PreviewProductItem[];
 }
 
@@ -45,10 +51,15 @@ export const CatalogLivePreview = memo(function CatalogLivePreview({
   notes,
   pickupAddress,
   deliveryEstimate,
+  categories,
   products,
 }: CatalogLivePreviewProps) {
   const displayTitle = storeName.trim() || 'Sua Vitrine';
   const resolvedTheme = resolveStoreTheme(themeColor, storeAppearance);
+  const { hasCategories, sections: categorySections } = buildCategorySections(
+    categories,
+    products
+  );
   const nichePatternStyle = getNichePatternStyle(
     resolvedTheme.nichePreset,
     resolvedTheme.primaryColor,
@@ -74,10 +85,10 @@ export const CatalogLivePreview = memo(function CatalogLivePreview({
   return (
     <div
       style={resolvedTheme.cssVars}
-      className="mx-auto w-full max-w-[350px] overflow-hidden rounded-[2.25rem] border-[7px] border-[#18181B] bg-stone-50 shadow-xl"
+      className="mx-auto w-full max-w-[350px] overflow-hidden rounded-[2.25rem] border-[7px] border-zinc-900 bg-zinc-50 shadow-xl dark:border-zinc-800 dark:bg-zinc-900 dark:ring-1 dark:ring-white/10 dark:shadow-black/60"
     >
       {/* Barra superior discreta */}
-      <div className="flex items-center justify-center gap-1.5 bg-[#18181B] pb-2 pt-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-300">
+      <div className="flex items-center justify-center gap-1.5 bg-zinc-900 pb-2 pt-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-300 dark:bg-zinc-800 dark:text-zinc-200">
         <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
         Prévia ao vivo
       </div>
@@ -111,7 +122,7 @@ export const CatalogLivePreview = memo(function CatalogLivePreview({
               <img
                 src={logoUrl}
                 alt={`Logo da vitrine ${displayTitle}`}
-                className="h-12 w-12 shrink-0 rounded-full border-2 border-white/85 bg-white object-cover shadow-md"
+                className="h-12 w-12 shrink-0 rounded-full border-2 border-white/85 bg-white object-cover shadow-md dark:border-white/30 dark:bg-zinc-900"
               />
             ) : (
               <div
@@ -119,7 +130,7 @@ export const CatalogLivePreview = memo(function CatalogLivePreview({
                   backgroundColor: resolvedTheme.surfaceColor,
                   color: resolvedTheme.primaryColor,
                 }}
-                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-white/85 shadow-md"
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-white/85 shadow-md dark:border-white/30"
               >
                 <span className="text-sm font-black tracking-tight">
                   {initials}
@@ -230,13 +241,13 @@ export const CatalogLivePreview = memo(function CatalogLivePreview({
             <div
               className={`flex items-start gap-2 ${resolvedTheme.radiusClass} border p-2.5 text-[11px] ${
                 resolvedTheme.isDark
-                  ? 'border-amber-500/30 bg-amber-500/10 text-amber-200'
-                  : 'border-amber-200 bg-amber-50 text-amber-900'
+                  ? 'border-indigo-500/30 bg-indigo-950/40 text-indigo-200'
+                  : 'border-indigo-200 bg-indigo-50 text-indigo-900 dark:border-indigo-200 dark:bg-indigo-50 dark:text-indigo-900'
               }`}
             >
               <Info
                 className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
-                  resolvedTheme.isDark ? 'text-amber-400' : 'text-amber-600'
+                  resolvedTheme.isDark ? 'text-indigo-400' : 'text-indigo-600'
                 }`}
               />
               <p className="whitespace-pre-line leading-relaxed">{notes}</p>
@@ -244,27 +255,28 @@ export const CatalogLivePreview = memo(function CatalogLivePreview({
           )}
 
           {/* Produtos */}
-          <div className="space-y-2">
-            <p
-              style={{ color: resolvedTheme.textMutedColor }}
-              className="text-[11px] font-bold uppercase tracking-wider"
-            >
-              Produtos para Encomenda
-            </p>
-
+          <div className="space-y-2.5">
             {products.length === 0 ? (
-              <div
-                style={{
-                  backgroundColor: resolvedTheme.surfaceColor,
-                  borderColor: resolvedTheme.borderColor,
-                  color: resolvedTheme.textMutedColor,
-                }}
-                className={`${resolvedTheme.radiusClass} border border-dashed p-5 text-center text-xs`}
-              >
-                Adicione produtos para visualizar na prévia
-              </div>
-            ) : (
-              products.map((product) => {
+              <>
+                <p
+                  style={{ color: resolvedTheme.textMutedColor }}
+                  className="text-[11px] font-bold uppercase tracking-wider"
+                >
+                  Produtos para Encomenda
+                </p>
+                <div
+                  style={{
+                    backgroundColor: resolvedTheme.surfaceColor,
+                    borderColor: resolvedTheme.borderColor,
+                    color: resolvedTheme.textMutedColor,
+                  }}
+                  className={`${resolvedTheme.radiusClass} border border-dashed p-5 text-center text-xs`}
+                >
+                  Adicione produtos para visualizar na prévia
+                </div>
+              </>
+            ) : (() => {
+              const renderPreviewCard = (product: PreviewProductItem) => {
                 const cents = parsePriceToCents(product.priceInput);
                 const isAvailable = product.available !== false;
                 return (
@@ -278,7 +290,11 @@ export const CatalogLivePreview = memo(function CatalogLivePreview({
                       isAvailable ? '' : 'opacity-75'
                     }`}
                   >
-                    <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-stone-100">
+                    <div
+                      className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-lg ${
+                        resolvedTheme.isDark ? 'bg-zinc-800' : 'bg-stone-100 dark:bg-stone-100'
+                      }`}
+                    >
                       {product.imageUrl ? (
                         <img
                           src={product.imageUrl}
@@ -339,7 +355,13 @@ export const CatalogLivePreview = memo(function CatalogLivePreview({
                             Adicionar
                           </span>
                         ) : (
-                          <span className="inline-flex items-center rounded-full bg-stone-200 px-2 py-0.5 text-[10px] font-bold text-stone-500">
+                          <span
+                            className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                              resolvedTheme.isDark
+                                ? 'bg-zinc-800 text-zinc-400'
+                                : 'bg-stone-200 text-stone-500 dark:bg-stone-200 dark:text-stone-500'
+                            }`}
+                          >
                             Indisponível
                           </span>
                         )}
@@ -347,8 +369,88 @@ export const CatalogLivePreview = memo(function CatalogLivePreview({
                     </div>
                   </div>
                 );
-              })
-            )}
+              };
+
+              if (!hasCategories) {
+                return (
+                  <>
+                    <p
+                      style={{ color: resolvedTheme.textMutedColor }}
+                      className="text-[11px] font-bold uppercase tracking-wider"
+                    >
+                      Produtos para Encomenda
+                    </p>
+                    {products.map(renderPreviewCard)}
+                  </>
+                );
+              }
+
+              return (
+                <div className="space-y-3">
+                  {/* Mini barra sticky de categorias na prévia */}
+                  <div
+                    style={{
+                      backgroundColor: hexToRgba(resolvedTheme.bgColor, 0.92),
+                      borderColor: resolvedTheme.borderColor,
+                    }}
+                    className="sticky top-0 z-20 -mx-3 flex gap-1.5 overflow-x-auto border-b px-3 py-2 backdrop-blur-sm no-scrollbar"
+                  >
+                    {categorySections.map((section, idx) => (
+                      <span
+                        key={section.id}
+                        style={
+                          idx === 0
+                            ? {
+                                backgroundColor: resolvedTheme.primaryColor,
+                                color: resolvedTheme.textOnPrimary,
+                                borderColor: resolvedTheme.primaryColor,
+                              }
+                            : {
+                                backgroundColor: resolvedTheme.surfaceColor,
+                                color: resolvedTheme.textMutedColor,
+                                borderColor: resolvedTheme.borderColor,
+                              }
+                        }
+                        className="shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-bold whitespace-nowrap"
+                      >
+                        {section.title}
+                      </span>
+                    ))}
+                  </div>
+
+                  {categorySections.map((section, idx) => (
+                    <div
+                      key={section.id}
+                      style={
+                        idx > 0
+                          ? { borderColor: resolvedTheme.borderColor }
+                          : undefined
+                      }
+                      className={`space-y-2 ${idx > 0 ? 'border-t pt-2.5' : ''}`}
+                    >
+                      <div className="flex items-baseline justify-between gap-2">
+                        <p
+                          style={{ color: resolvedTheme.textColor }}
+                          className="text-xs font-extrabold tracking-tight"
+                        >
+                          {section.title}
+                        </p>
+                        <span
+                          style={{ color: resolvedTheme.textMutedColor }}
+                          className="text-[10px] font-semibold"
+                        >
+                          {section.products.length}{' '}
+                          {section.products.length === 1 ? 'item' : 'itens'}
+                        </span>
+                      </div>
+                      <div className="space-y-2">
+                        {section.products.map(renderPreviewCard)}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              );
+            })()}
           </div>
 
           <div

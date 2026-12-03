@@ -5,18 +5,15 @@ import {
   signMpOAuthState,
 } from '../utils/crypto.js';
 import { getFrontendBaseUrl } from './email.service.js';
+import {
+  type CatalogEntitlementInput,
+  getCatalogEntitlements,
+} from './entitlements.service.js';
 
-export interface CatalogProCheckInput {
-  status: string;
-  planType: string;
-  isTrial: boolean;
-  expiresAt: Date | null;
-}
+export type CatalogProCheckInput = CatalogEntitlementInput;
 
 export function hasProFeatures(catalog: CatalogProCheckInput): boolean {
-  if (catalog.status !== 'ACTIVE') return false;
-  if (catalog.expiresAt && catalog.expiresAt <= new Date()) return false;
-  return catalog.planType === 'PRO' || catalog.isTrial;
+  return getCatalogEntitlements(catalog).canUseBioLinks;
 }
 
 export function getBackendPublicUrl(): string {

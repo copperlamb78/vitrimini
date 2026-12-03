@@ -47,27 +47,27 @@ const STATUS_META: Record<
 > = {
   PENDING: {
     label: 'Pendente',
-    badgeClass: 'bg-amber-100 text-amber-800',
+    badgeClass: 'bg-rose-100 text-rose-800 dark:bg-rose-500/15 dark:text-rose-300',
     icon: Clock,
   },
   PREPARING: {
     label: 'Em preparo',
-    badgeClass: 'bg-blue-100 text-blue-800',
+    badgeClass: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-500/15 dark:text-indigo-300',
     icon: ChefHat,
   },
   OUT_FOR_DELIVERY: {
     label: 'Saiu p/ entrega',
-    badgeClass: 'bg-purple-100 text-purple-800',
+    badgeClass: 'bg-purple-100 text-purple-800 dark:bg-purple-500/15 dark:text-purple-300',
     icon: Truck,
   },
   COMPLETED: {
     label: 'Concluído',
-    badgeClass: 'bg-emerald-100 text-emerald-800',
+    badgeClass: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300',
     icon: CheckCircle2,
   },
   CANCELLED: {
     label: 'Cancelado',
-    badgeClass: 'bg-red-100 text-red-700',
+    badgeClass: 'bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300',
     icon: XCircle,
   },
 };
@@ -327,15 +327,15 @@ export function CatalogOrdersTab({
       `}</style>
 
       {/* Filtros + Busca */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-4 shadow-2xs sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-4 shadow-2xs dark:border-zinc-800 dark:bg-zinc-900 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400 dark:text-zinc-400" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar por cliente ou #número..."
-            className={`w-full rounded-xl border border-zinc-300 py-2 pl-9 pr-3 text-xs outline-none ${theme.ringFocus}`}
+            className={`w-full rounded-xl border border-zinc-300 bg-white py-2 pl-9 pr-3 text-xs text-zinc-900 placeholder:text-zinc-400 outline-none dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-100 dark:placeholder:text-zinc-500 ${theme.ringFocus}`}
           />
         </div>
 
@@ -356,7 +356,7 @@ export function CatalogOrdersTab({
               className={`rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
                 statusFilter === tab.id
                   ? `${theme.primaryBg} ${theme.buttonText}`
-                  : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'
+                  : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700'
               }`}
             >
               {tab.label}
@@ -379,7 +379,7 @@ export function CatalogOrdersTab({
             className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1.5 text-xs font-bold transition ${
               soundEnabled
                 ? `${theme.softBorder} ${theme.softBg} ${theme.softText}`
-                : 'border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50'
+                : 'border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-400 dark:hover:bg-zinc-800'
             }`}
           >
             {soundEnabled ? (
@@ -393,7 +393,7 @@ export function CatalogOrdersTab({
             type="button"
             onClick={() => void fetchOrders('manual')}
             aria-label="Recarregar pedidos"
-            className="rounded-lg border border-zinc-200 bg-white p-1.5 text-zinc-600 hover:bg-zinc-50"
+            className="rounded-lg border border-zinc-200 bg-white p-1.5 text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-300 dark:hover:bg-zinc-800"
           >
             <RefreshCw
               className={`h-3.5 w-3.5 ${
@@ -405,7 +405,7 @@ export function CatalogOrdersTab({
           {lastCheckedAt && (
             <span
               title="Atualização automática a cada 15 segundos"
-              className="ml-1 inline-flex items-center gap-1.5 text-[11px] font-medium text-zinc-500"
+              className="ml-1 inline-flex items-center gap-1.5 text-[11px] font-medium text-zinc-500 dark:text-zinc-400"
             >
               <span className="h-2 w-2 rounded-full bg-emerald-500" />
               Ao vivo • {lastCheckedAt}
@@ -426,7 +426,7 @@ export function CatalogOrdersTab({
             type="button"
             onClick={() => setNewOrderAlert(null)}
             aria-label="Fechar alerta"
-            className="rounded-full p-1 hover:bg-black/10"
+            className="rounded-full p-1 hover:bg-black/10 dark:hover:bg-white/10"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -434,7 +434,7 @@ export function CatalogOrdersTab({
       )}
 
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700 dark:border-rose-500/30 dark:bg-rose-950/30 dark:text-rose-300">
           {error}
         </div>
       )}
@@ -442,12 +442,12 @@ export function CatalogOrdersTab({
       {loading ? (
         <OrdersListSkeleton />
       ) : filteredOrders.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-zinc-300 bg-white p-10 text-center">
-          <Package className="mx-auto h-8 w-8 text-zinc-300" />
-          <p className="mt-2 text-sm font-bold text-zinc-700">
+        <div className="rounded-2xl border border-dashed border-zinc-300 bg-white p-10 text-center dark:border-zinc-800 dark:bg-zinc-900">
+          <Package className="mx-auto h-8 w-8 text-zinc-300 dark:text-zinc-500" />
+          <p className="mt-2 text-sm font-bold text-zinc-700 dark:text-zinc-200">
             Nenhum pedido encontrado
           </p>
-          <p className="mt-0.5 text-xs text-zinc-500">
+          <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
             Os pedidos feitos na sua vitrine aparecerão aqui automaticamente.
           </p>
         </div>
@@ -471,12 +471,12 @@ export function CatalogOrdersTab({
                       }
                     : undefined
                 }
-                className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-2xs transition-all duration-500"
+                className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-2xs transition-all duration-500 dark:border-zinc-800 dark:bg-zinc-900"
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-extrabold text-zinc-900">
+                      <span className="text-sm font-extrabold text-zinc-900 dark:text-zinc-50">
                         Pedido #{order.orderNumber}
                       </span>
                       <span
@@ -489,8 +489,8 @@ export function CatalogOrdersTab({
                           : meta.label}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-xs text-zinc-600">
-                      <strong className="font-bold text-zinc-900">
+                    <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400">
+                      <strong className="font-bold text-zinc-900 dark:text-zinc-100">
                         {order.customerName}
                       </strong>{' '}
                       • {formatPhoneMask(order.customerPhone)} •{' '}
@@ -509,7 +509,7 @@ export function CatalogOrdersTab({
                 </div>
 
                 {/* Itens */}
-                <ul className="mt-3 space-y-1 rounded-xl bg-zinc-50 px-3 py-2 text-xs text-zinc-700">
+                <ul className="mt-3 space-y-1 rounded-xl bg-zinc-50 px-3 py-2 text-xs text-zinc-700 dark:bg-zinc-800/70 dark:text-zinc-200">
                   {order.items.map((item) => (
                     <li
                       key={item.id}
@@ -518,7 +518,7 @@ export function CatalogOrdersTab({
                       <span>
                         <strong>{item.quantity}x</strong> {item.productName}
                       </span>
-                      <span className="font-semibold text-zinc-900">
+                      <span className="font-semibold text-zinc-900 dark:text-zinc-100">
                         {formatCurrency(item.unitPriceCents * item.quantity)}
                       </span>
                     </li>
@@ -526,8 +526,8 @@ export function CatalogOrdersTab({
                 </ul>
 
                 {/* Entrega, pagamento e observações */}
-                <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[11px] text-zinc-600">
-                  <span className="inline-flex items-center gap-1 rounded-lg bg-zinc-100 px-2 py-1 font-semibold">
+                <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[11px] text-zinc-600 dark:text-zinc-300">
+                  <span className="inline-flex items-center gap-1 rounded-lg bg-zinc-100 px-2 py-1 font-semibold dark:bg-zinc-800">
                     {order.deliveryType === 'DELIVERY' ? (
                       <>
                         <MapPin className={`h-3 w-3 ${theme.primaryText}`} />
@@ -541,18 +541,18 @@ export function CatalogOrdersTab({
                     )}
                   </span>
                   {order.paymentChannel !== 'MERCADO_PAGO' && (
-                    <span className="rounded-lg bg-zinc-100 px-2 py-1 font-semibold">
+                    <span className="rounded-lg bg-zinc-100 px-2 py-1 font-semibold dark:bg-zinc-800">
                       {PAYMENT_LABELS[order.paymentMethod] || order.paymentMethod}
                     </span>
                   )}
                   {order.paymentChannel === 'MERCADO_PAGO' && (
                     <span
-                      className={`rounded-lg px-2 py-1 font-bold ${
+                      className={`rounded-lg border px-2 py-1 font-bold ${
                         order.paymentStatus === 'PAID'
-                          ? 'bg-emerald-100 text-emerald-800'
+                          ? 'border-emerald-200 bg-emerald-100 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-950/35 dark:text-emerald-300'
                           : order.paymentStatus === 'CANCELLED'
-                          ? 'bg-red-100 text-red-700'
-                          : 'bg-amber-100 text-amber-800'
+                          ? 'border-red-200 bg-red-100 text-red-700 dark:border-rose-500/30 dark:bg-rose-950/30 dark:text-rose-300'
+                          : 'border-indigo-200 bg-indigo-100 text-indigo-800 dark:border-indigo-500/30 dark:bg-indigo-950/35 dark:text-indigo-300'
                       }`}
                     >
                       {order.paymentStatus === 'PAID'
@@ -563,20 +563,20 @@ export function CatalogOrdersTab({
                     </span>
                   )}
                   {order.deliveryDate && (
-                    <span className="rounded-lg bg-zinc-100 px-2 py-1 font-semibold">
+                    <span className="rounded-lg bg-zinc-100 px-2 py-1 font-semibold dark:bg-zinc-800">
                       {order.deliveryDate}
                     </span>
                   )}
                 </div>
 
                 {order.deliveryAddress && (
-                  <p className="mt-2 text-xs text-zinc-600">
+                  <p className="mt-2 text-xs text-zinc-600 dark:text-zinc-300">
                     <strong>Endereço:</strong> {order.deliveryAddress}
                   </p>
                 )}
 
                 {order.notes && (
-                  <p className="mt-1 text-xs text-amber-800">
+                  <p className="mt-1 text-xs text-indigo-800 dark:text-indigo-300">
                     <strong>Obs:</strong> {order.notes}
                   </p>
                 )}
@@ -584,14 +584,14 @@ export function CatalogOrdersTab({
                 {order.status === 'CANCELLED' &&
                   order.paymentChannel === 'MERCADO_PAGO' &&
                   order.paymentStatus === 'PAID' && (
-                    <div className="mt-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-900">
+                    <div className="mt-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] font-medium text-rose-900 dark:border-rose-500/30 dark:bg-rose-950/30 dark:text-rose-300">
                       Pedido pago online: lembre-se de fazer o estorno no
                       aplicativo do Mercado Pago caso ainda não tenha feito.
                     </div>
                   )}
 
                 {/* Ações rápidas */}
-                <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-100 pt-3">
+                <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-100 pt-3 dark:border-zinc-800">
                   <div className="flex flex-wrap gap-1.5">
                     {order.status === 'PENDING' && (
                       <button
@@ -647,7 +647,7 @@ export function CatalogOrdersTab({
                               void handleChangeStatus(order.id, 'CANCELLED');
                             }
                           }}
-                          className="cursor-pointer rounded-xl border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
+                          className="cursor-pointer rounded-xl border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-rose-500/30 dark:bg-rose-950/30 dark:text-rose-300 dark:hover:bg-rose-950/50"
                         >
                           Cancelar
                         </button>
@@ -667,7 +667,7 @@ export function CatalogOrdersTab({
                     <button
                       type="button"
                       onClick={() => handlePrintReceipt(order)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs font-bold text-zinc-700 hover:bg-zinc-50"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs font-bold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800"
                     >
                       <Printer className="h-3.5 w-3.5" />
                       Imprimir Cupom
@@ -684,17 +684,17 @@ export function CatalogOrdersTab({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/65 p-4 backdrop-blur-xs"
           onClick={() => setConfirmPaidCancelOrder(null)}
         >
           <div
-            className="w-full max-w-md rounded-2xl border border-red-200 bg-white p-6 shadow-2xl"
+            className="w-full max-w-md rounded-2xl border border-red-200 bg-white p-6 shadow-2xl dark:border-rose-500/30 dark:bg-zinc-900"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="text-base font-extrabold text-zinc-900">
+            <h3 className="text-base font-extrabold text-zinc-900 dark:text-zinc-50">
               Cancelar pedido #{confirmPaidCancelOrder.orderNumber}?
             </h3>
-            <p className="mt-2 text-xs leading-relaxed text-zinc-600">
+            <p className="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
               Este pedido já foi pago online. Ao cancelar aqui na VitriMini,
               lembre-se de fazer o estorno diretamente no seu aplicativo do
               Mercado Pago.
@@ -703,7 +703,7 @@ export function CatalogOrdersTab({
               <button
                 type="button"
                 onClick={() => setConfirmPaidCancelOrder(null)}
-                className="flex-1 cursor-pointer rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-bold text-zinc-700 transition hover:bg-zinc-50"
+                className="flex-1 cursor-pointer rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-bold text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800"
               >
                 Voltar
               </button>

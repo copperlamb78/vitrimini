@@ -6,10 +6,8 @@ import {
   getFrontendBaseUrl,
   sendNewOrderEmail,
 } from './email.service.js';
-import {
-  createMerchantOnlinePayment,
-  hasProFeatures,
-} from './mpOAuth.service.js';
+import { createMerchantOnlinePayment } from './mpOAuth.service.js';
+import { getCatalogEntitlements } from './entitlements.service.js';
 import {
   CreateOrderItemInput,
   createOrderWithSequentialNumber,
@@ -167,7 +165,7 @@ export async function createStoreOrder(params: {
       );
     }
     if (
-      !hasProFeatures(catalog) ||
+      !getCatalogEntitlements(catalog).canUseMercadoPago ||
       !catalog.onlinePaymentEnabled ||
       !catalog.mpAccessToken
     ) {

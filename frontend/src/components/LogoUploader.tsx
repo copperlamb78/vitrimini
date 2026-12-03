@@ -20,7 +20,7 @@ export function LogoUploader({
 
   return (
     <div className="flex items-center gap-4">
-      <label className="group relative flex h-20 w-20 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border-2 border-dashed border-stone-300 bg-stone-50 shadow-xs transition hover:border-stone-500">
+      <label className="group relative flex h-20 w-20 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border-2 border-dashed border-zinc-300 bg-zinc-50 shadow-xs transition hover:border-zinc-500 dark:border-zinc-700 dark:bg-zinc-800/70 dark:hover:border-zinc-500">
         {imageSrc ? (
           <img
             src={imageSrc}
@@ -33,7 +33,7 @@ export function LogoUploader({
           />
         ) : (
           <div
-            className={`flex h-full w-full flex-col items-center justify-center ${theme.avatarFallbackBg} ${theme.avatarFallbackText}`}
+            className={`flex h-full w-full flex-col items-center justify-center ${theme.avatarFallbackBg} ${theme.avatarFallbackText} dark:bg-zinc-800 dark:text-zinc-200`}
           >
             <span className="text-base font-extrabold">{initials}</span>
             <Camera className="mt-0.5 h-3.5 w-3.5 opacity-75" />
@@ -55,18 +55,18 @@ export function LogoUploader({
       </label>
 
       <div className="space-y-1">
-        <p className="text-xs font-bold text-stone-800">
+        <p className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
           Logo ou Foto do Estabelecimento{' '}
-          <span className="font-normal text-stone-400">(opcional)</span>
+          <span className="font-normal text-zinc-400 dark:text-zinc-400">(opcional)</span>
         </p>
-        <p className="text-[11px] text-stone-500">
+        <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
           Clique no círculo para enviar. Se preferir sem foto, exibiremos suas iniciais com a cor do tema.
         </p>
         {imageSrc && (
           <button
             type="button"
             onClick={onRemove}
-            className="inline-flex items-center gap-1 pt-0.5 text-xs font-semibold text-red-600 hover:text-red-700"
+            className="inline-flex items-center gap-1 pt-0.5 text-xs font-semibold text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
           >
             <Trash2 className="h-3.5 w-3.5" />
             Remover foto

@@ -132,7 +132,7 @@ export const NICHE_PAGES: Record<NicheKey, NichePageConfig> = {
     afterItems: [
       'Link elegante com a paleta da sua marca para fixar na bio do Instagram e enviar nas listas VIP.',
       'Descrição clara com grade (P/M/G ou 34 ao 39), tecido e campo de observação para cor e tamanho.',
-      'Integração com Mercado Pago no Plano Pro para receber Pix e Cartão com confirmação automática.',
+      'Integração com Mercado Pago desde o Plano Essencial para receber Pix e Cartão com confirmação automática.',
     ],
     highlights: [
       {
@@ -148,7 +148,7 @@ export const NICHE_PAGES: Record<NicheKey, NichePageConfig> = {
       {
         title: 'Pix e Cartão sem taxa extra da vitrine',
         description:
-          'No Plano Pro, conecte seu Mercado Pago e ofereça pagamento online na hora com 0% de comissão da VitriMini.',
+          'Conecte seu Mercado Pago em qualquer plano e ofereça pagamento online na hora com 0% de comissão do VitriMini.',
       },
     ],
     ctaHeadline:
@@ -157,9 +157,9 @@ export const NICHE_PAGES: Record<NicheKey, NichePageConfig> = {
       'Crie seu catálogo de moda em minutos com 15 dias grátis sem cartão e zero comissão sobre cada peça vendida.',
     faqItems: [
       {
-        question: 'Há limite de peças, coleções ou fotos que posso subir no catálogo?',
+        question: 'Há limite de peças, categorias ou fotos que posso subir no catálogo?',
         answer:
-          'Não. Todos os planos permitem cadastrar produtos ilimitados — você pode publicar toda a coleção de verão, calçados, bolsas e acessórios com foto, descrição e preço.',
+          'No Plano Essencial (R$ 9,90/mês) você cadastra até 20 peças e 3 categorias com Mercado Pago incluso. Nos 15 dias grátis e no Plano Pro (Mensal ou Anual), os produtos e categorias são ilimitados para publicar toda a coleção.',
       },
       {
         question: 'Como indico tamanhos P, M, G ou numeração de calçados para a cliente?',
@@ -174,7 +174,7 @@ export const NICHE_PAGES: Record<NicheKey, NichePageConfig> = {
       {
         question: 'Consigo parcelar ou aceitar cartão de crédito na minha loja de roupas?',
         answer:
-          'Sim. No Plano Pro (R$ 14,90/mês ou R$ 149,00/ano), você conecta sua conta do Mercado Pago e a cliente paga via Pix ou Cartão de Crédito com baixa automática no painel.',
+          'Sim. Em qualquer plano ativo (inclusive no Essencial de R$ 9,90/mês), você conecta sua conta do Mercado Pago e a cliente paga via Pix ou Cartão de Crédito com baixa automática no painel.',
       },
       {
         question: 'O catálogo funciona bem quando a cliente clica pelo Instagram no iPhone ou Android?',
@@ -249,7 +249,7 @@ export const NICHE_PAGES: Record<NicheKey, NichePageConfig> = {
       {
         question: 'Posso receber o valor total no cartão de crédito para kits festa?',
         answer:
-          'Sim. No Plano Pro (R$ 14,90/mês ou R$ 149,00/ano), você conecta seu Mercado Pago e aceita Cartão de Crédito ou Pix automático com 0% de comissão da VitriMini.',
+          'Sim. Em qualquer plano ativo (desde o Essencial de R$ 9,90/mês), você conecta seu Mercado Pago e aceita Cartão de Crédito ou Pix automático com 0% de comissão do VitriMini.',
       },
       {
         question: 'E se eu quiser parar de usar depois da campanha de Páscoa ou Natal?',
@@ -329,7 +329,7 @@ export const NICHE_PAGES: Record<NicheKey, NichePageConfig> = {
       {
         question: 'O VitriLink já vem liberado nos 15 dias grátis?',
         answer:
-          'Você testa sua primeira vitrine por 15 dias grátis sem cartão. Para manter o VitriLink com cartões com foto e o pagamento automático via Mercado Pago após o teste, basta escolher o Plano Pro (R$ 14,90/mês ou R$ 149,00/ano).',
+          'Sim! Você testa sua primeira vitrine por 15 dias grátis com tudo liberado (VitriLink, categorias e produtos ilimitados e Mercado Pago). Para manter o VitriLink com cartões com foto e catálogo ilimitado após o teste, basta escolher o Plano Pro (R$ 14,90/mês ou R$ 149,00/ano).',
       },
     ],
   },

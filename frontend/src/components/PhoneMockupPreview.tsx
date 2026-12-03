@@ -61,11 +61,11 @@ export function PhoneMockupPreview({
   return (
     <div
       style={resolvedTheme.cssVars}
-      className="mx-auto w-full max-w-[340px] overflow-hidden rounded-[2.5rem] border-[8px] border-stone-900 bg-stone-50 shadow-2xl"
+      className="mx-auto w-full max-w-[340px] overflow-hidden rounded-[2.5rem] border-[8px] border-zinc-900 bg-zinc-50 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900 dark:ring-1 dark:ring-white/10 dark:shadow-black/60"
     >
       {/* Notch */}
-      <div className="flex justify-center bg-stone-900 pb-2 pt-1">
-        <div className="h-4 w-24 rounded-full bg-stone-800" />
+      <div className="flex justify-center bg-zinc-900 pb-2 pt-1 dark:bg-zinc-800">
+        <div className="h-4 w-24 rounded-full bg-zinc-800 dark:bg-zinc-950" />
       </div>
 
       {/* Screen Content */}
@@ -97,7 +97,7 @@ export function PhoneMockupPreview({
               <img
                 src={logoPreviewUrl}
                 alt={`Logo da vitrine ${displayTitle}`}
-                className="h-12 w-12 shrink-0 rounded-full border-2 border-white/80 bg-white object-cover shadow-md"
+                className="h-12 w-12 shrink-0 rounded-full border-2 border-white/80 bg-white object-cover shadow-md dark:border-white/30 dark:bg-zinc-900"
               />
             ) : (
               <div
@@ -105,7 +105,7 @@ export function PhoneMockupPreview({
                   backgroundColor: resolvedTheme.surfaceColor,
                   color: resolvedTheme.primaryColor,
                 }}
-                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-white/80 shadow-md"
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-white/80 shadow-md dark:border-white/30"
               >
                 <span className="text-sm font-black tracking-tight">
                   {initials}
@@ -175,13 +175,13 @@ export function PhoneMockupPreview({
             <div
               className={`flex items-start gap-2 ${resolvedTheme.radiusClass} border p-2.5 text-[11px] ${
                 resolvedTheme.isDark
-                  ? 'border-amber-500/30 bg-amber-500/10 text-amber-200'
-                  : 'border-amber-200 bg-amber-50 text-amber-900'
+                  ? 'border-indigo-500/30 bg-indigo-950/40 text-indigo-200'
+                  : 'border-indigo-200 bg-indigo-50 text-indigo-900 dark:border-indigo-200 dark:bg-indigo-50 dark:text-indigo-900'
               }`}
             >
               <Info
                 className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
-                  resolvedTheme.isDark ? 'text-amber-400' : 'text-amber-600'
+                  resolvedTheme.isDark ? 'text-indigo-400' : 'text-indigo-600'
                 }`}
               />
               <p className="whitespace-pre-line leading-relaxed">{notes}</p>
@@ -222,7 +222,11 @@ export function PhoneMockupPreview({
                       isAvailable ? '' : 'opacity-75'
                     }`}
                   >
-                    <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-stone-100">
+                    <div
+                      className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-lg ${
+                        resolvedTheme.isDark ? 'bg-zinc-800' : 'bg-stone-100 dark:bg-stone-100'
+                      }`}
+                    >
                       {product.previewDataUrl ? (
                         <img
                           src={product.previewDataUrl}
@@ -256,7 +260,13 @@ export function PhoneMockupPreview({
                             {product.name.trim() || 'Nome do produto'}
                           </p>
                           {!isAvailable && (
-                            <span className="shrink-0 rounded-full bg-red-100 px-1.5 py-0.5 text-[9px] font-bold uppercase text-red-700">
+                            <span
+                              className={`shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase ${
+                                resolvedTheme.isDark
+                                  ? 'bg-rose-950/60 text-rose-300'
+                                  : 'bg-red-100 text-red-700 dark:bg-red-100 dark:text-red-700'
+                              }`}
+                            >
                               Esgotado
                             </span>
                           )}
@@ -286,7 +296,13 @@ export function PhoneMockupPreview({
                             Adicionar
                           </span>
                         ) : (
-                          <span className="inline-flex cursor-not-allowed items-center rounded-full bg-stone-200 px-2 py-0.5 text-[10px] font-bold text-stone-500">
+                          <span
+                            className={`inline-flex cursor-not-allowed items-center rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                              resolvedTheme.isDark
+                                ? 'bg-zinc-800 text-zinc-400'
+                                : 'bg-stone-200 text-stone-500 dark:bg-stone-200 dark:text-stone-500'
+                            }`}
+                          >
                             Indisponível
                           </span>
                         )}

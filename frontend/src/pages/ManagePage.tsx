@@ -28,6 +28,8 @@ import type {
   ButtonFill,
   ButtonShape,
   Catalog,
+  CatalogPlanCode,
+  Category,
   CreateCatalogResponse,
   StoreAppearanceConfig,
 } from '../types/catalog';
@@ -42,6 +44,7 @@ import { AppearanceControls } from '../components/AppearanceControls';
 import {
   cancelCatalogSubscription,
   createCardSubscription,
+  getApiErrorCode,
   getCatalogById,
   getMercadoPagoConnectUrl,
   getSafeErrorMessage,
@@ -82,11 +85,18 @@ const ShareCatalogModal = lazy(() =>
   }))
 );
 import { ManagePageSkeleton } from '../components/Skeletons';
-import logoVitriMini from '../assets/logo-vitrimini.png';
+import { BrandLogo } from '../components/BrandLogo';
+import { ThemeToggle } from '../components/ThemeToggle';
+import {
+  MobileHeaderButton,
+  MobileHeaderDrawer,
+} from '../components/MobileHeaderMenu';
+import { CategoryManagerCard } from '../components/CategoryManagerCard';
 
 interface EditableProduct {
   id?: string;
   localId: string;
+  categoryId?: string | null;
   name: string;
   description: string;
   priceInput: string;
@@ -125,6 +135,7 @@ export function ManagePage() {
 
   const [activeTab, setActiveTab] = useState<ManageTab>('orders');
   const [pendingOrdersCount, setPendingOrdersCount] = useState<number>(0);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobilePreviewOpen, setMobilePreviewOpen] = useState(false);
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [renewingTrial, setRenewingTrial] = useState(false);
@@ -170,6 +181,7 @@ export function ManagePage() {
     | 'onlinePaymentEnabled'
     | 'mpConnected'
     | 'hasProAccess'
+    | 'entitlements'
   > | null>(null);
 
   const [storeName, setStoreName] = useState('');
@@ -211,7 +223,34 @@ export function ManagePage() {
   const [deliveryEstimate, setDeliveryEstimate] = useState('');
   const [notifyOrderByEmail, setNotifyOrderByEmail] = useState(true);
   const [products, setProducts] = useState<EditableProduct[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [planModalInitialPlan, setPlanModalInitialPlan] =
+    useState<CatalogPlanCode>('PRO_30');
+  const [planModalContextMsg, setPlanModalContextMsg] = useState<string | null>(
+    null
+  );
+
+  function openUpgradeModal(
+    initialPlan: CatalogPlanCode = 'PRO_30',
+    contextMessage: string | null = null
+  ) {
+    setPlanModalInitialPlan(initialPlan);
+    setPlanModalContextMsg(contextMessage);
+    setPlanModalError(null);
+    setPlanModalOpen(true);
+  }
+
+  const isProTier =
+    catalogMeta?.entitlements?.isProTier ??
+    Boolean(catalogMeta?.planType === 'PRO' || catalogMeta?.isTrial);
+  const maxProducts =
+    catalogMeta?.entitlements?.maxProducts ?? (isProTier ? null : 20);
+  const maxCategories =
+    catalogMeta?.entitlements?.maxCategories ?? (isProTier ? null : 3);
+  const canUseMercadoPago =
+    catalogMeta?.entitlements?.canUseMercadoPago ??
+    catalogMeta?.status === 'ACTIVE';
 
   const deferredStoreName = useDeferredValue(storeName);
   const deferredPaymentNotice = useDeferredValue(paymentNotice);
@@ -230,6 +269,7 @@ export function ManagePage() {
         priceInput: p.priceInput,
         available: p.available,
         imageUrl: p.previewDataUrl || resolveImageUrl(p.imageUrl),
+        categoryId: p.categoryId ?? null,
       })),
     [deferredProducts]
   );
@@ -343,7 +383,9 @@ export function ManagePage() {
           onlinePaymentEnabled: data.onlinePaymentEnabled,
           mpConnected: data.mpConnected,
           hasProAccess: data.hasProAccess,
+          entitlements: data.entitlements,
         });
+        setCategories(data.categories || []);
         setStoreName(data.storeName);
         setExistingLogoUrl(data.logoUrl);
         setThemeColor(
@@ -375,6 +417,7 @@ export function ManagePage() {
           data.products.map((p) => ({
             id: p.id,
             localId: p.id,
+            categoryId: p.categoryId ?? null,
             name: p.name,
             description: p.description || '',
             priceInput: centsToPriceInput(p.priceCents),
@@ -420,10 +463,19 @@ export function ManagePage() {
   }
 
   function handleAddProduct() {
+    if (!isProTier && maxProducts !== null && products.length >= maxProducts) {
+      openUpgradeModal(
+        'PRO_365',
+        `Você atingiu o limite de ${maxProducts} produtos do plano Essencial. Faça upgrade para o Pro Anual (R$ 149/ano — 2 meses grátis) para cadastrar produtos ilimitados.`
+      );
+      return;
+    }
+
     setProducts((prev) => [
       ...prev,
       {
         localId: crypto.randomUUID(),
+        categoryId: null,
         name: '',
         description: '',
         priceInput: '',
@@ -519,6 +571,7 @@ export function ManagePage() {
         }
         return {
           id: p.id,
+          categoryId: p.categoryId || null,
           name: p.name.trim(),
           description: p.description.trim() || null,
           priceCents: parsePriceToCents(p.priceInput),
@@ -537,10 +590,14 @@ export function ManagePage() {
       setLogoBlob(null);
       setLogoPreviewDataUrl(null);
       setRemoveLogo(false);
+      if (updated.categories) {
+        setCategories(updated.categories);
+      }
       setProducts(
         updated.products.map((p) => ({
           id: p.id,
           localId: p.id,
+          categoryId: p.categoryId ?? null,
           name: p.name,
           description: p.description || '',
           priceInput: centsToPriceInput(p.priceCents),
@@ -551,12 +608,23 @@ export function ManagePage() {
       setSavedNotice(true);
       setTimeout(() => setSavedNotice(false), 3000);
     } catch (err) {
-      setError(
-        getSafeErrorMessage(
-          err,
-          'Não foi possível salvar suas alterações agora. Verifique sua conexão e tente novamente.'
-        )
-      );
+      const code = getApiErrorCode(err);
+      if (code === 'PLAN_LIMIT_PRODUCTS_REACHED') {
+        openUpgradeModal(
+          'PRO_365',
+          getSafeErrorMessage(
+            err,
+            'Você atingiu o limite de 20 produtos do plano Essencial.'
+          )
+        );
+      } else {
+        setError(
+          getSafeErrorMessage(
+            err,
+            'Não foi possível salvar suas alterações agora. Verifique sua conexão e tente novamente.'
+          )
+        );
+      }
     } finally {
       savingRef.current = false;
       setSaving(false);
@@ -592,15 +660,15 @@ export function ManagePage() {
 
   if (error && !catalogMeta) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-stone-50 px-4 text-center">
-        <AlertCircle className="h-12 w-12 text-red-500" />
-        <h1 className="mt-3 text-lg font-bold text-stone-900">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-stone-50 px-4 text-center dark:bg-zinc-950">
+        <AlertCircle className="h-12 w-12 text-red-500 dark:text-rose-400" />
+        <h1 className="mt-3 text-lg font-bold text-stone-900 dark:text-zinc-50">
           Link de edição inválido
         </h1>
-        <p className="mt-1 max-w-sm text-sm text-stone-500">{error}</p>
+        <p className="mt-1 max-w-sm text-sm text-stone-500 dark:text-zinc-400">{error}</p>
         <Link
           to="/"
-          className="mt-5 rounded-xl bg-stone-900 px-5 py-2.5 text-sm font-semibold text-white"
+          className="mt-5 rounded-xl bg-stone-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-stone-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
         >
           Ir para o VitriMini
         </Link>
@@ -617,32 +685,38 @@ export function ManagePage() {
     (!removeLogo ? resolveImageUrl(existingLogoUrl) : null);
 
   return (
-    <div className="min-h-screen bg-stone-50 pb-20">
-      <header className="border-b border-stone-200 bg-white">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3.5">
-          <div className="flex items-center gap-3 min-w-0">
+    <div className="min-h-screen bg-stone-50 pb-20 dark:bg-zinc-950">
+      <header className="relative z-50 border-b border-stone-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3.5">
+          <div className="flex min-w-0 items-center gap-3">
             <Link to="/" className="shrink-0">
-              <img
-                src={logoVitriMini}
+              <BrandLogo
                 alt="Logo da VitriMini"
                 className="h-8 w-auto object-contain"
               />
             </Link>
-            <div className="min-w-0 border-l border-stone-200 pl-3">
+            <div className="hidden min-w-0 border-l border-stone-200 pl-3 dark:border-zinc-800 md:block">
               <span
-                className={`block text-[10px] font-bold uppercase tracking-wider ${activeTheme.primaryText}`}
+                className={`block whitespace-nowrap text-[10px] font-bold uppercase tracking-wider ${activeTheme.primaryText}`}
               >
                 Painel de Edição Rápida
               </span>
-              <h1 className="truncate text-sm font-extrabold text-stone-900 sm:text-base">
+              <h1 className="truncate text-sm font-extrabold text-stone-900 dark:text-zinc-50 sm:text-base">
                 {storeName || 'Minha Vitrine'}
               </h1>
             </div>
           </div>
-          <div className="flex shrink-0 items-center gap-2">
+
+          <MobileHeaderButton
+            open={mobileMenuOpen}
+            onToggle={() => setMobileMenuOpen((prev) => !prev)}
+          />
+
+          <div className="hidden shrink-0 items-center gap-2 md:flex">
+            <ThemeToggle compact />
             <Link
               to="/minhas-vitrines"
-              className="hidden cursor-pointer rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-100 sm:inline-block"
+              className="inline-flex cursor-pointer items-center whitespace-nowrap rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-100 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800"
             >
               Minhas Vitrines
             </Link>
@@ -650,23 +724,69 @@ export function ManagePage() {
               <button
                 type="button"
                 onClick={() => setShareModalOpen(true)}
-                className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-bold text-stone-700 transition hover:bg-stone-50"
+                className="flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-bold text-stone-700 transition hover:bg-stone-50 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800"
               >
-                <QrCode className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Divulgar</span>
+                <QrCode className="h-3.5 w-3.5 shrink-0" />
+                <span>Divulgar</span>
               </button>
             )}
             <a
               href={publicLink}
               target="_blank"
               rel="noreferrer"
-              className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs font-bold text-stone-700 hover:bg-stone-50"
+              className="flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs font-bold text-stone-700 hover:bg-stone-50 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800"
             >
               Ver Vitrine
-              <ExternalLink className="h-3.5 w-3.5" />
+              <ExternalLink className="h-3.5 w-3.5 shrink-0" />
             </a>
           </div>
         </div>
+
+        <MobileHeaderDrawer
+          open={mobileMenuOpen}
+          onClose={() => setMobileMenuOpen(false)}
+          eyebrow="Painel de Edição Rápida"
+          eyebrowClassName={activeTheme.primaryText}
+          title={
+            catalogMeta?.slug
+              ? `${storeName || 'Minha Vitrine'} (/${catalogMeta.slug})`
+              : storeName || 'Minha Vitrine'
+          }
+        >
+          <a
+            href={publicLink}
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => setMobileMenuOpen(false)}
+            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-rose-700"
+          >
+            <ExternalLink className="h-4 w-4 shrink-0" />
+            Ver Vitrine
+          </a>
+
+          {catalogMeta?.slug && (
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setShareModalOpen(true);
+              }}
+              className="flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-bold text-stone-800 transition hover:bg-stone-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
+            >
+              <QrCode className="h-4 w-4 shrink-0" />
+              QR Code da Vitrine
+            </button>
+          )}
+
+          <Link
+            to="/minhas-vitrines"
+            onClick={() => setMobileMenuOpen(false)}
+            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-stone-200 bg-stone-50 px-4 py-2.5 text-sm font-semibold text-stone-700 transition hover:bg-stone-100 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800"
+          >
+            <Store className="h-4 w-4 shrink-0" />
+            Minhas Vitrines
+          </Link>
+        </MobileHeaderDrawer>
       </header>
 
       <main
@@ -677,7 +797,7 @@ export function ManagePage() {
         {catalogMeta?.isTrial &&
           catalogMeta.expiresAt &&
           new Date(catalogMeta.expiresAt).getTime() > Date.now() && (
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-xs text-emerald-900">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-xs text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-950/35 dark:text-emerald-300">
               <span>
                 <strong>15 dias grátis:</strong>{' '}
                 {(() => {
@@ -697,8 +817,16 @@ export function ManagePage() {
               <button
                 type="button"
                 disabled={renewingTrial}
-                onClick={() => setPlanModalOpen(true)}
-                className="cursor-pointer rounded-xl bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
+                onClick={() =>
+                  openUpgradeModal(
+                    products.length > 20 ||
+                      categories.length > 3 ||
+                      bioLinksConfig.enabled
+                      ? 'PRO_365'
+                      : 'PRO_30'
+                  )
+                }
+                className="cursor-pointer rounded-xl bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-emerald-600 dark:hover:bg-emerald-500"
               >
                 Garantir +1 mês ou Pro
               </button>
@@ -709,15 +837,15 @@ export function ManagePage() {
           <div
             className={`mb-4 flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs font-semibold ${
               mpFeedback.type === 'success'
-                ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                : 'border-red-200 bg-red-50 text-red-700'
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-950/35 dark:text-emerald-300'
+                : 'border-red-200 bg-red-50 text-red-700 dark:border-rose-500/30 dark:bg-rose-950/30 dark:text-rose-300'
             }`}
           >
             <span>{mpFeedback.text}</span>
             <button
               type="button"
               onClick={() => setMpFeedback(null)}
-              className="cursor-pointer rounded-lg p-1 hover:bg-black/5"
+              className="cursor-pointer rounded-lg p-1 hover:bg-black/5 dark:hover:bg-white/10"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -727,34 +855,58 @@ export function ManagePage() {
           <div
             className={`mb-4 flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs font-semibold ${
               subscriptionFeedback.type === 'success'
-                ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                : 'border-red-200 bg-red-50 text-red-700'
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-950/35 dark:text-emerald-300'
+                : 'border-red-200 bg-red-50 text-red-700 dark:border-rose-500/30 dark:bg-rose-950/30 dark:text-rose-300'
             }`}
           >
             <span>{subscriptionFeedback.text}</span>
             <button
               type="button"
               onClick={() => setSubscriptionFeedback(null)}
-              className="cursor-pointer rounded-lg p-1 hover:bg-black/5"
+              className="cursor-pointer rounded-lg p-1 hover:bg-black/5 dark:hover:bg-white/10"
             >
               <X className="h-3.5 w-3.5" />
             </button>
           </div>
         )}
-        {catalogMeta?.hasProAccess && !catalogMeta.mpConnected && (
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sky-200 bg-sky-50/80 px-4 py-3 text-xs text-sky-950">
-            <div className="flex items-center gap-2">
-              <CreditCard className="h-4 w-4 shrink-0 text-sky-700" />
+        {(catalogMeta?.subscriptionStatus === 'PAUSED' ||
+          catalogMeta?.subscriptionStatus === 'PAST_DUE') && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50/90 px-4 py-3 text-xs text-rose-950 dark:border-rose-500/35 dark:bg-rose-950/40 dark:text-rose-200">
+            <div className="flex items-start gap-2">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
               <span>
-                Seu <strong>Plano Pro</strong> dá direito a Pagamento Online
-                Automático (Pix e Cartão direto na sua conta).
+                <strong>Falha na cobrança automática:</strong> sua assinatura no cartão foi{' '}
+                {catalogMeta.subscriptionStatus === 'PAUSED' ? 'pausada' : 'recusada'} na renovação. Regularize via Cartão ou Pix para manter sua vitrine no ar sem interrupções.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                openUpgradeModal(
+                  catalogMeta.planType === 'PRO' ? 'PRO_365' : 'ESSENTIAL_30',
+                  'Regularize o pagamento da sua assinatura via Pix ou atualize seu cartão para manter sua vitrine ativa.'
+                )
+              }
+              className="cursor-pointer rounded-xl bg-rose-600 px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-rose-700"
+            >
+              Regularizar assinatura
+            </button>
+          </div>
+        )}
+        {canUseMercadoPago && !catalogMeta?.mpConnected && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sky-200 bg-sky-50/80 px-4 py-3 text-xs text-sky-950 dark:border-sky-500/30 dark:bg-sky-950/35 dark:text-sky-300">
+            <div className="flex items-center gap-2">
+              <CreditCard className="h-4 w-4 shrink-0 text-sky-700 dark:text-sky-400" />
+              <span>
+                Sua vitrine tem direito a <strong>Pagamento Online Automático</strong>{' '}
+                (Pix e Cartão direto na sua conta Mercado Pago).
               </span>
             </div>
             <button
               type="button"
               disabled={mpLoading}
               onClick={() => void handleConnectMercadoPago()}
-              className="cursor-pointer rounded-xl bg-sky-600 px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="cursor-pointer rounded-xl bg-sky-600 px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-sky-600 dark:hover:bg-sky-500"
             >
               {mpLoading ? 'Abrindo...' : 'Conectar Mercado Pago'}
             </button>
@@ -762,7 +914,7 @@ export function ManagePage() {
         )}
 
         {/* Abas de Gestão */}
-        <div className="mb-5 grid grid-cols-2 gap-1.5 rounded-2xl border border-zinc-200 bg-white p-1.5 shadow-2xs sm:grid-cols-4">
+        <div className="mb-5 grid grid-cols-2 gap-1.5 rounded-2xl border border-zinc-200 bg-white p-1.5 shadow-2xs dark:border-zinc-800 dark:bg-zinc-900 sm:grid-cols-4">
           {[
             { id: 'orders' as const, label: 'Pedidos', icon: ClipboardList },
             { id: 'analytics' as const, label: 'Financeiro', icon: BarChart3 },
@@ -787,7 +939,7 @@ export function ManagePage() {
                 className={`flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-bold transition ${
                   isActive
                     ? 'shadow-xs'
-                    : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900'
+                    : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100'
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -796,7 +948,7 @@ export function ManagePage() {
                   <span
                     className={`ml-0.5 inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-extrabold leading-none ${
                       isActive
-                        ? 'bg-white/25 text-white'
+                        ? 'bg-white/25 text-white dark:bg-white/25'
                         : `${activeTheme.primaryBg} ${activeTheme.buttonText}`
                     }`}
                   >
@@ -824,10 +976,13 @@ export function ManagePage() {
             mpIntegration={
               catalogMeta
                 ? {
-                    catalogMeta,
+                    catalogMeta: {
+                      ...catalogMeta,
+                      canUseMercadoPago,
+                    },
                     mpLoading,
                     onConnect: () => void handleConnectMercadoPago(),
-                    onRequestUpgrade: () => setPlanModalOpen(true),
+                    onRequestUpgrade: () => openUpgradeModal('PRO_365'),
                     onMetaChange: (updater) =>
                       setCatalogMeta((prev) =>
                         prev ? { ...prev, ...updater(prev) } : prev
@@ -857,7 +1012,12 @@ export function ManagePage() {
               available: p.available,
             }))}
             onConfigSaved={setBioLinksConfig}
-            onRequestUpgrade={() => setPlanModalOpen(true)}
+            onRequestUpgrade={() =>
+              openUpgradeModal(
+                'PRO_365',
+                'Faça upgrade para o Plano Pro para publicar e personalizar o seu VitriLink na bio.'
+              )
+            }
           />
         )}
 
@@ -868,7 +1028,7 @@ export function ManagePage() {
                 <button
                   type="button"
                   onClick={() => setMobilePreviewOpen(true)}
-                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs font-bold text-zinc-800 shadow-2xs transition hover:bg-zinc-50"
+                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs font-bold text-zinc-800 shadow-2xs transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
                 >
                   <Eye
                     className="h-4 w-4"
@@ -879,26 +1039,115 @@ export function ManagePage() {
               </div>
 
               <form onSubmit={handleSave} className="space-y-6">
+          {/* Categorias do Catálogo */}
+          {catalogId && (
+            <CategoryManagerCard
+              catalogId={catalogId}
+              categories={categories}
+              isProTier={isProTier}
+              maxCategories={maxCategories}
+              onCategoriesChange={(nextCats) => {
+                setCategories(nextCats);
+                const validIds = new Set(nextCats.map((c) => c.id));
+                setProducts((prev) =>
+                  prev.map((p) =>
+                    p.categoryId && !validIds.has(p.categoryId)
+                      ? { ...p, categoryId: null }
+                      : p
+                  )
+                );
+              }}
+              onRequestUpgrade={(_reason, msg) =>
+                openUpgradeModal('PRO_365', msg)
+              }
+            />
+          )}
+
           {/* Produtos - Foco em pausar/reativar e editar preço rapidamente */}
-          <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-2xs">
-            <div className="flex items-center justify-between">
+          <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-2xs dark:border-zinc-800 dark:bg-zinc-900">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-base font-bold text-stone-900">
-                  Produtos ({products.length})
-                </h2>
-                <p className="text-xs text-stone-500">
-                  Pause itens esgotados ou adicione novos produtos sem limites.
+                <div className="flex items-center gap-2">
+                  <h2 className="text-base font-bold text-stone-900 dark:text-zinc-50">
+                    Produtos ({products.length})
+                  </h2>
+                  {!isProTier && maxProducts !== null && (
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                        products.length >= maxProducts
+                          ? 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300'
+                          : 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
+                      }`}
+                    >
+                      {products.length}/{maxProducts} produtos
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs text-stone-500 dark:text-zinc-400">
+                  {isProTier
+                    ? 'Pause itens esgotados ou adicione novos produtos sem limites.'
+                    : `Plano Essencial: até ${maxProducts ?? 20} produtos inclusos.`}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={handleAddProduct}
-                className={`flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold ${activeTheme.softBg} ${activeTheme.softText}`}
+                className={`flex cursor-pointer items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold ${activeTheme.softBg} ${activeTheme.softText}`}
               >
                 <Plus className="h-4 w-4" />
-                Adicionar Item
+                {!isProTier &&
+                maxProducts !== null &&
+                products.length >= maxProducts
+                  ? 'Liberar mais produtos'
+                  : 'Adicionar Item'}
               </button>
             </div>
+
+            {!isProTier &&
+              maxProducts !== null &&
+              products.length > maxProducts && (
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3.5 py-2.5 text-xs text-indigo-950 dark:border-indigo-500/30 dark:bg-indigo-950/35 dark:text-indigo-200">
+                  <span>
+                    Você está usando <strong>{products.length}/{maxProducts}</strong> produtos do plano Essencial. Seus itens continuam no ar, mas para adicionar novos faça upgrade para o Plano Pro.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openUpgradeModal(
+                        'PRO_365',
+                        `Sua vitrine tem ${products.length} produtos (limite de ${maxProducts} no Essencial). Faça upgrade para o Pro Anual para voltar a adicionar itens.`
+                      )
+                    }
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-rose-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-rose-700"
+                  >
+                    <Sparkles className="h-3 w-3" />
+                    Upgrade Pro Anual
+                  </button>
+                </div>
+              )}
+
+            {!isProTier &&
+              maxProducts !== null &&
+              products.length >= Math.ceil(maxProducts * 0.8) &&
+              products.length <= maxProducts && (
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50/60 px-3.5 py-2 text-xs text-rose-900 dark:border-rose-500/30 dark:bg-rose-950/30 dark:text-rose-200">
+                  <span>
+                    Você já usou <strong>{products.length}/{maxProducts}</strong> produtos do Essencial. No <strong>Pro Anual (R$ 149/ano — 2 meses grátis)</strong> você tem produtos e categorias ilimitados.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openUpgradeModal(
+                        'PRO_365',
+                        'Desbloqueie produtos e categorias ilimitados + VitriLink por R$ 12,41/mês no Pro Anual.'
+                      )
+                    }
+                    className="cursor-pointer font-bold text-rose-700 underline hover:text-rose-800 dark:text-rose-300 dark:hover:text-rose-200"
+                  >
+                    Ver Pro Anual
+                  </button>
+                </div>
+              )}
 
             <div className="mt-4 space-y-3">
               {products.map((product) => {
@@ -910,11 +1159,11 @@ export function ManagePage() {
                     key={product.localId}
                     className={`rounded-xl border p-3.5 transition ${
                       product.available
-                        ? 'border-stone-200 bg-white'
-                        : 'border-amber-200 bg-stone-100/80 opacity-75'
+                        ? 'border-stone-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/60'
+                        : 'border-rose-200 bg-stone-100/80 opacity-75 dark:border-rose-500/30 dark:bg-zinc-800/50'
                     }`}
                   >
-                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-2.5">
+                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-2.5 dark:border-zinc-800">
                       {/* Switch de Status de Estoque */}
                       <button
                         type="button"
@@ -933,7 +1182,7 @@ export function ManagePage() {
                           }`}
                         >
                           <span
-                            className={`inline-block h-5 w-5 translate-y-0.5 rounded-full bg-white shadow-xs transition-transform ${
+                            className={`inline-block h-5 w-5 translate-y-0.5 rounded-full bg-white shadow-xs transition-transform dark:bg-white ${
                               product.available
                                 ? 'translate-x-5.5'
                                 : 'translate-x-0.5'
@@ -943,8 +1192,8 @@ export function ManagePage() {
                         <span
                           className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
                             product.available
-                              ? 'bg-emerald-100 text-emerald-800'
-                              : 'bg-red-100 text-red-700'
+                              ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/35 dark:text-emerald-300'
+                              : 'bg-red-100 text-red-700 dark:bg-rose-950/30 dark:text-rose-300'
                           }`}
                         >
                           {product.available
@@ -956,7 +1205,7 @@ export function ManagePage() {
                       {products.length > 1 && (
                         confirmDeleteId === product.localId ? (
                           <div className="flex items-center gap-1.5">
-                            <span className="text-[11px] font-semibold text-red-700">
+                            <span className="text-[11px] font-semibold text-red-700 dark:text-rose-300">
                               Excluir item?
                             </span>
                             <button
@@ -972,7 +1221,7 @@ export function ManagePage() {
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteId(null)}
-                              className="rounded-lg border border-stone-300 bg-white px-2 py-1 text-[11px] font-semibold text-stone-600 hover:bg-stone-100"
+                              className="rounded-lg border border-stone-300 bg-white px-2 py-1 text-[11px] font-semibold text-stone-600 hover:bg-stone-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
                             >
                               Cancelar
                             </button>
@@ -981,7 +1230,7 @@ export function ManagePage() {
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteId(product.localId)}
-                            className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50 hover:text-red-700"
+                            className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50 hover:text-red-700 dark:text-rose-400 dark:hover:bg-rose-950/30 dark:hover:text-rose-300"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                             Excluir
@@ -991,7 +1240,7 @@ export function ManagePage() {
                     </div>
 
                     <div className="flex flex-col gap-3 sm:flex-row">
-                      <label className="group relative flex h-20 w-20 shrink-0 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed border-stone-300 bg-stone-50 hover:border-stone-500">
+                      <label className="group relative flex h-20 w-20 shrink-0 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed border-stone-300 bg-stone-50 hover:border-stone-500 dark:border-zinc-700 dark:bg-zinc-800/80 dark:hover:border-zinc-500">
                         {displayImg ? (
                           <img
                             src={displayImg}
@@ -1005,7 +1254,7 @@ export function ManagePage() {
                             className="h-full w-full object-cover"
                           />
                         ) : (
-                          <ImagePlus className="h-5 w-5 text-stone-400" />
+                          <ImagePlus className="h-5 w-5 text-stone-400 dark:text-zinc-400" />
                         )}
                         <input
                           type="file"
@@ -1026,11 +1275,11 @@ export function ManagePage() {
                               })
                             }
                             placeholder="Nome do produto"
-                            className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-stone-900"
+                            className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 outline-none focus:border-stone-900 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-400"
                           />
                         </div>
                         <div className="relative">
-                          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-stone-500">
+                          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-stone-500 dark:text-zinc-400">
                             R$
                           </span>
                           <input
@@ -1043,7 +1292,7 @@ export function ManagePage() {
                               })
                             }
                             placeholder="0,00"
-                            className="w-full rounded-lg border border-stone-300 bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-stone-900"
+                            className="w-full rounded-lg border border-stone-300 bg-white py-2 pl-9 pr-3 text-sm text-stone-900 placeholder:text-stone-400 outline-none focus:border-stone-900 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-400"
                           />
                         </div>
                         <div className="sm:col-span-3">
@@ -1056,9 +1305,30 @@ export function ManagePage() {
                               })
                             }
                             placeholder="Descrição"
-                            className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs outline-none focus:border-stone-900"
+                            className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900 placeholder:text-stone-400 outline-none focus:border-stone-900 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-400"
                           />
                         </div>
+                        {categories.length > 0 && (
+                          <div className="sm:col-span-3">
+                            <select
+                              value={product.categoryId ?? ''}
+                              onChange={(e) =>
+                                handleUpdateProduct(product.localId, {
+                                  categoryId: e.target.value || null,
+                                })
+                              }
+                              aria-label="Categoria do produto"
+                              className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-800 outline-none focus:border-stone-900 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-100 dark:focus:border-zinc-400"
+                            >
+                              <option value="">Sem categoria (Outros)</option>
+                              {categories.map((cat) => (
+                                <option key={cat.id} value={cat.id}>
+                                  Categoria: {cat.name}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -1103,15 +1373,15 @@ export function ManagePage() {
                 }
                 badge={
                   catalogMeta.isTrial ? (
-                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-950/35 dark:text-emerald-300">
                       Teste grátis
                     </span>
                   ) : isCardActive ? (
-                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-950/35 dark:text-emerald-300">
                       Cartão cadastrado • Renovação automática ativa
                     </span>
                   ) : isCardCancelledWithDays ? (
-                    <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">
+                    <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-800 dark:border-indigo-500/30 dark:bg-indigo-950/35 dark:text-indigo-300">
                       Renovação cancelada • Acesso garantido até {formattedExpiry}
                     </span>
                   ) : null
@@ -1121,20 +1391,20 @@ export function ManagePage() {
                   <div
                     className={`rounded-xl border p-3.5 text-xs ${
                       isCardActive
-                        ? 'border-emerald-200 bg-emerald-50/70 text-emerald-950'
+                        ? 'border-emerald-200 bg-emerald-50/70 text-emerald-950 dark:border-emerald-500/30 dark:bg-emerald-950/35 dark:text-emerald-200'
                         : isCardCancelledWithDays
-                          ? 'border-amber-200 bg-amber-50/70 text-amber-950'
-                          : 'border-zinc-200 bg-zinc-50/70 text-zinc-700'
+                          ? 'border-indigo-200 bg-indigo-50/70 text-indigo-950 dark:border-indigo-500/30 dark:bg-indigo-950/35 dark:text-indigo-200'
+                          : 'border-zinc-200 bg-zinc-50/70 text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-200'
                     }`}
                   >
                     <p className="font-semibold">{planStatusText}</p>
                     {isCardActive && (
-                      <p className="mt-1.5 text-emerald-800">
+                      <p className="mt-1.5 text-emerald-800 dark:text-emerald-300">
                         Tudo certo com sua assinatura! Seu cartão está cadastrado e a renovação acontecerá automaticamente no vencimento — você não precisa refazer o pagamento manualmente.
                       </p>
                     )}
                     {isCardCancelledWithDays && (
-                      <p className="mt-1.5 text-amber-900">
+                      <p className="mt-1.5 text-indigo-900 dark:text-indigo-300">
                         A cobrança automática foi encerrada e nenhuma nova parcela será cobrada no seu cartão. Seu plano continua 100% ativo até{' '}
                         <strong>{formattedExpiry}</strong> — você não precisa refazer a assinatura antes dessa data.
                       </p>
@@ -1156,7 +1426,7 @@ export function ManagePage() {
                       }
                       className={
                         isCardCancelledWithDays
-                          ? 'inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-xs font-bold text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60'
+                          ? 'inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-xs font-bold text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800'
                           : 'inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold shadow-xs transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60'
                       }
                     >
@@ -1170,7 +1440,7 @@ export function ManagePage() {
                       <button
                         type="button"
                         onClick={() => setCancelSubModalOpen(true)}
-                        className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-bold text-red-700 transition hover:bg-red-100"
+                        className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-bold text-red-700 transition hover:bg-red-100 dark:border-rose-500/30 dark:bg-rose-950/30 dark:text-rose-300 dark:hover:bg-rose-950/50"
                       >
                         Cancelar renovação automática
                       </button>
@@ -1201,19 +1471,19 @@ export function ManagePage() {
               />
 
               <div>
-                <label className="block text-xs font-semibold text-stone-700">
+                <label className="block text-xs font-semibold text-stone-700 dark:text-zinc-300">
                   Nome da Loja
                 </label>
                 <input
                   type="text"
                   value={storeName}
                   onChange={(e) => setStoreName(e.target.value)}
-                  className="mt-1 min-h-[44px] w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm outline-none focus:border-stone-900"
+                  className="mt-1 min-h-[44px] w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm text-stone-900 placeholder:text-stone-400 outline-none focus:border-stone-900 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-400"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-stone-700">
+                <label className="block text-xs font-semibold text-stone-700 dark:text-zinc-300">
                   Descrição da vitrine (opcional)
                 </label>
                 <input
@@ -1222,9 +1492,9 @@ export function ManagePage() {
                   value={paymentNotice}
                   onChange={(e) => setPaymentNotice(e.target.value)}
                   placeholder="Ex.: Doces artesanais sob encomenda • Retirada ou entrega"
-                  className="mt-1 min-h-[44px] w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm outline-none focus:border-stone-900"
+                  className="mt-1 min-h-[44px] w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 outline-none focus:border-stone-900 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-400"
                 />
-                <p className="mt-1 text-[11px] text-stone-500">
+                <p className="mt-1 text-[11px] text-stone-500 dark:text-zinc-400">
                   Aparece logo abaixo do nome da sua loja no topo da vitrine.
                   Deixe em branco se não quiser exibir.
                 </p>
@@ -1238,7 +1508,7 @@ export function ManagePage() {
             subtitle={
               <span className="inline-flex items-center gap-1.5">
                 <span
-                  className="inline-block h-3 w-3 rounded-full border border-black/15"
+                  className="inline-block h-3 w-3 rounded-full border border-black/15 dark:border-white/20"
                   style={{ backgroundColor: storeAppearance.primaryColor }}
                 />
                 <span>
@@ -1258,10 +1528,10 @@ export function ManagePage() {
             <div className="space-y-4">
               {/* Preview Mobile Inteligente (< md) */}
               <div className="md:hidden">
-                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
+                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
                   Prévia ao vivo no celular
                 </p>
-                <div className="max-h-[340px] overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-100 p-2">
+                <div className="max-h-[340px] overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-100 p-2 dark:border-zinc-800 dark:bg-zinc-950">
                   <div className="origin-top scale-[0.82]">
                     <CatalogLivePreview
                       storeName={deferredStoreName}
@@ -1274,6 +1544,7 @@ export function ManagePage() {
                       notes={deferredNotes}
                       pickupAddress={deferredPickupAddress}
                       deliveryEstimate={deferredDeliveryEstimate}
+                      categories={categories}
                       products={previewProducts}
                     />
                   </div>
@@ -1306,7 +1577,7 @@ export function ManagePage() {
           >
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-semibold text-stone-700">
+                <label className="block text-xs font-semibold text-stone-700 dark:text-zinc-300">
                   WhatsApp (com DDD)
                 </label>
                 <input
@@ -1316,24 +1587,24 @@ export function ManagePage() {
                   value={whatsapp}
                   onChange={(e) => setWhatsapp(formatPhoneMask(e.target.value))}
                   placeholder="(75) 99999-9999"
-                  className="mt-1 min-h-[44px] w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm outline-none focus:border-stone-900"
+                  className="mt-1 min-h-[44px] w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm text-stone-900 placeholder:text-stone-400 outline-none focus:border-stone-900 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-400"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-stone-700">
+                <label className="block text-xs font-semibold text-stone-700 dark:text-zinc-300">
                   Chave Pix
                 </label>
                 <input
                   type="text"
                   value={pixKey}
                   onChange={(e) => setPixKey(e.target.value)}
-                  className="mt-1 min-h-[44px] w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm outline-none focus:border-stone-900"
+                  className="mt-1 min-h-[44px] w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm text-stone-900 placeholder:text-stone-400 outline-none focus:border-stone-900 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-400"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-stone-700">
+                <label className="block text-xs font-semibold text-stone-700 dark:text-zinc-300">
                   Cobrança no Pedido (Pagamento Antecipado)
                 </label>
                 <div className="mt-1.5 grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -1372,13 +1643,13 @@ export function ManagePage() {
                         className={`flex min-h-[44px] cursor-pointer flex-col items-start justify-center rounded-xl border px-3 py-2 text-left transition ${
                           selected
                             ? 'shadow-2xs'
-                            : 'border-stone-200 bg-white text-stone-600 hover:bg-stone-50'
+                            : 'border-stone-200 bg-white text-stone-600 hover:bg-stone-50 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-300 dark:hover:bg-zinc-800'
                         }`}
                       >
                         <span className="text-xs font-bold">{opt.label}</span>
                         <span
                           className={`mt-0.5 text-[11px] leading-tight ${
-                            selected ? 'opacity-90' : 'text-stone-500'
+                            selected ? 'opacity-90' : 'text-stone-500 dark:text-zinc-400'
                           }`}
                         >
                           {opt.description}
@@ -1390,11 +1661,11 @@ export function ManagePage() {
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-stone-700">
+                <label className="block text-xs font-semibold text-stone-700 dark:text-zinc-300">
                   Valor mínimo do pedido (opcional)
                 </label>
                 <div className="relative mt-1 max-w-xs">
-                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-stone-500">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-stone-500 dark:text-zinc-400">
                     R$
                   </span>
                   <input
@@ -1405,21 +1676,21 @@ export function ManagePage() {
                       setMinOrderInput(formatPriceInput(e.target.value));
                     }}
                     placeholder="0,00"
-                    className="min-h-[44px] w-full rounded-xl border border-stone-300 py-2.5 pl-10 pr-3.5 text-sm outline-none focus:border-stone-900"
+                    className="min-h-[44px] w-full rounded-xl border border-stone-300 bg-white py-2.5 pl-10 pr-3.5 text-sm text-stone-900 placeholder:text-stone-400 outline-none focus:border-stone-900 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-400"
                   />
                 </div>
-                <p className="mt-1 text-[11px] text-stone-500">
+                <p className="mt-1 text-[11px] text-stone-500 dark:text-zinc-400">
                   Deixe em R$ 0,00 para não exigir valor mínimo.
                 </p>
               </div>
 
               <div className="sm:col-span-2">
-                <label className="flex min-h-[44px] cursor-pointer items-center justify-between gap-3 rounded-xl border border-stone-200 bg-stone-50 px-4 py-3">
+                <label className="flex min-h-[44px] cursor-pointer items-center justify-between gap-3 rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 dark:border-zinc-700 dark:bg-zinc-800/80">
                   <div>
-                    <span className="block text-xs font-bold text-stone-800">
+                    <span className="block text-xs font-bold text-stone-800 dark:text-zinc-100">
                       Receber e-mail a cada novo pedido
                     </span>
-                    <span className="block text-[11px] text-stone-500">
+                    <span className="block text-[11px] text-stone-500 dark:text-zinc-400">
                       Envia um alerta imediato para o e-mail da sua conta sempre
                       que um cliente finalizar um pedido.
                     </span>
@@ -1452,7 +1723,7 @@ export function ManagePage() {
           >
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
-                <label className="mb-1.5 block text-xs font-semibold text-stone-700">
+                <label className="mb-1.5 block text-xs font-semibold text-stone-700 dark:text-zinc-300">
                   Datas e Turnos de Entrega / Retirada
                 </label>
                 <DeliveryScheduleEditor
@@ -1463,7 +1734,7 @@ export function ManagePage() {
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-stone-700">
+                <label className="block text-xs font-semibold text-stone-700 dark:text-zinc-300">
                   Endereço para retirada (opcional)
                 </label>
                 <input
@@ -1471,12 +1742,12 @@ export function ManagePage() {
                   value={pickupAddress}
                   onChange={(e) => setPickupAddress(e.target.value)}
                   placeholder="Ex: Rua das Flores, 120 — Centro, Feira de Santana"
-                  className="mt-1 min-h-[44px] w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm outline-none focus:border-stone-900"
+                  className="mt-1 min-h-[44px] w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm text-stone-900 placeholder:text-stone-400 outline-none focus:border-stone-900 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-400"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-stone-700">
+                <label className="block text-xs font-semibold text-stone-700 dark:text-zinc-300">
                   Instruções / Horário de retirada (opcional)
                 </label>
                 <input
@@ -1484,12 +1755,12 @@ export function ManagePage() {
                   value={pickupInstructions}
                   onChange={(e) => setPickupInstructions(e.target.value)}
                   placeholder="Ex: Seg a Sáb, 9h às 18h"
-                  className="mt-1 min-h-[44px] w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm outline-none focus:border-stone-900"
+                  className="mt-1 min-h-[44px] w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm text-stone-900 placeholder:text-stone-400 outline-none focus:border-stone-900 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-400"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-stone-700">
+                <label className="block text-xs font-semibold text-stone-700 dark:text-zinc-300">
                   Previsão padrão de entrega (opcional)
                 </label>
                 <input
@@ -1497,33 +1768,33 @@ export function ManagePage() {
                   value={deliveryEstimate}
                   onChange={(e) => setDeliveryEstimate(e.target.value)}
                   placeholder="Ex: 30 a 50 min ou A combinar"
-                  className="mt-1 min-h-[44px] w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm outline-none focus:border-stone-900"
+                  className="mt-1 min-h-[44px] w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm text-stone-900 placeholder:text-stone-400 outline-none focus:border-stone-900 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-400"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-stone-700">
+                <label className="block text-xs font-semibold text-stone-700 dark:text-zinc-300">
                   Avisos / Regras
                 </label>
                 <textarea
                   rows={2}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm outline-none focus:border-stone-900"
+                  className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm text-stone-900 placeholder:text-stone-400 outline-none focus:border-stone-900 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-400"
                 />
               </div>
             </div>
           </SettingsSectionCard>
 
           {error && (
-            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700 dark:border-rose-500/30 dark:bg-rose-950/30 dark:text-rose-300">
               {error}
             </div>
           )}
 
           {savedNotice && (
-            <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+            <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-950/35 dark:text-emerald-300">
+              <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
               Alterações salvas com sucesso! Sua VitriMini já foi atualizada.
             </div>
           )}
@@ -1571,6 +1842,7 @@ export function ManagePage() {
                 notes={deferredNotes}
                 pickupAddress={deferredPickupAddress}
                 deliveryEstimate={deferredDeliveryEstimate}
+                categories={categories}
                 products={previewProducts}
               />
             </aside>
@@ -1583,7 +1855,7 @@ export function ManagePage() {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex flex-col bg-black/70 p-4 backdrop-blur-xs lg:hidden"
+          className="fixed inset-0 z-50 flex flex-col bg-zinc-950/75 p-4 backdrop-blur-xs lg:hidden"
         >
           <div className="mx-auto flex w-full max-w-sm items-center justify-between pb-3 text-white">
             <span className="text-xs font-bold uppercase tracking-wider">
@@ -1593,7 +1865,7 @@ export function ManagePage() {
               type="button"
               onClick={() => setMobilePreviewOpen(false)}
               aria-label="Fechar prévia"
-              className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-full bg-white/15 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/25"
+              className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-full bg-white/15 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/25 dark:bg-zinc-800/80 dark:hover:bg-zinc-700"
             >
               <X className="h-4 w-4" />
               Fechar
@@ -1611,6 +1883,7 @@ export function ManagePage() {
               notes={deferredNotes}
               pickupAddress={deferredPickupAddress}
               deliveryEstimate={deferredDeliveryEstimate}
+              categories={categories}
               products={previewProducts}
             />
           </div>
@@ -1631,7 +1904,11 @@ export function ManagePage() {
       {planModalOpen && catalogMeta && (
         <PlanSelectorModal
           storeName={storeName || 'Minha Vitrine'}
-          initialPlan="PRO_30"
+          initialPlan={planModalInitialPlan}
+          limitContextMessage={planModalContextMsg}
+          currentProductsCount={products.length}
+          currentCategoriesCount={categories.length}
+          hasActiveBioLinks={bioLinksConfig.enabled}
           currentPlanType={catalogMeta.planType}
           hasActiveDays={Boolean(
             catalogMeta.expiresAt &&
@@ -1642,9 +1919,11 @@ export function ManagePage() {
           subscriptionStatus={catalogMeta.subscriptionStatus}
           expiresAt={catalogMeta.expiresAt}
           loading={renewingTrial}
+          error={planModalError}
           accentColor={resolvedStoreTheme.primaryColor}
           accentTextColor={resolvedStoreTheme.textOnPrimary}
           onSelectPlan={async (plan) => {
+            setPlanModalError(null);
             setRenewingTrial(true);
             try {
               const payment = await renewCatalog(catalogMeta.id, plan.code);
@@ -1652,7 +1931,7 @@ export function ManagePage() {
               setPlanModalOpen(false);
               setPaymentModalData(payment);
             } catch (err) {
-              setError(
+              setPlanModalError(
                 getSafeErrorMessage(
                   err,
                   'Não foi possível gerar o Pix agora.'
@@ -1688,7 +1967,6 @@ export function ManagePage() {
               setRenewingTrial(false);
             }
           }}
-          error={planModalError}
           onClose={() => {
             setPlanModalError(null);
             setPlanModalOpen(false);
@@ -1700,21 +1978,21 @@ export function ManagePage() {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/65 p-4 backdrop-blur-xs"
           onClick={() => {
             if (!cancelingSubscription) setCancelSubModalOpen(false);
           }}
         >
           <div
-            className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xl"
+            className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900"
             onClick={(e) => e.stopPropagation()}
           >
-            <h2 className="text-lg font-extrabold text-zinc-900">
+            <h2 className="text-lg font-extrabold text-zinc-900 dark:text-zinc-50">
               Cancelar renovação automática?
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-zinc-600">
+            <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
               Ao confirmar, não haverá novas cobranças no seu cartão. Seu acesso continua funcionando normalmente até{' '}
-              <strong className="text-zinc-900">
+              <strong className="text-zinc-900 dark:text-zinc-50">
                 {formatPlanDate(catalogMeta.expiresAt)}
               </strong>
               .
@@ -1725,7 +2003,7 @@ export function ManagePage() {
                 type="button"
                 disabled={cancelingSubscription}
                 onClick={() => setCancelSubModalOpen(false)}
-                className="min-h-[44px] cursor-pointer rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-xs font-bold text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60"
+                className="min-h-[44px] cursor-pointer rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-xs font-bold text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800"
               >
                 Manter assinatura
               </button>
@@ -1805,7 +2083,6 @@ export function ManagePage() {
                 : prev
             );
             if (
-              isProSelected &&
               !catalogMeta?.mpConnected &&
               !isMpInviteDismissed(info.catalogId)
             ) {
@@ -1819,7 +2096,7 @@ export function ManagePage() {
       {mpInviteCatalogId && (
         <ConnectMercadoPagoModal
           catalogId={mpInviteCatalogId}
-          badgeText="Plano Pro ativado!"
+          badgeText="Recebimento automático liberado!"
           onClose={() => setMpInviteCatalogId(null)}
         />
       )}

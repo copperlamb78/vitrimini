@@ -22,7 +22,9 @@ import {
   getNichePatternStyle,
   hexToRgba,
   resolveVitriLinkAppearance,
+  type ResolvedStoreTheme,
 } from '../utils/storeTheme';
+import { useTheme } from '../contexts/ThemeContext';
 import { ThemedButton } from './ThemedButton';
 import { ThemedCard } from './ThemedCard';
 
@@ -38,6 +40,8 @@ export interface VitriLinkRendererProps {
   isPreview?: boolean;
   bannerPreviewUrl?: string | null;
   linkPreviewUrls?: Record<string, string>;
+  forceDark?: boolean;
+  resolvedAppearance?: ResolvedStoreTheme;
 }
 
 function WhatsAppIcon({ className }: { className: string }) {
@@ -98,12 +102,16 @@ export function VitriLinkRenderer({
   isPreview = false,
   bannerPreviewUrl,
   linkPreviewUrls,
+  forceDark,
+  resolvedAppearance,
 }: VitriLinkRendererProps) {
-  const resolvedTheme = resolveVitriLinkAppearance(
-    themeColor,
-    storeAppearance,
-    config
-  );
+  const { isDark: globalIsDark } = useTheme();
+  const effectiveForceDark = forceDark ?? (!isPreview ? globalIsDark : false);
+  const resolvedTheme =
+    resolvedAppearance ??
+    resolveVitriLinkAppearance(themeColor, storeAppearance, config, {
+      forceDark: effectiveForceDark,
+    });
   const {
     bgColor,
     surfaceColor,
@@ -262,8 +270,8 @@ export function VitriLinkRenderer({
           <div
             className={`mt-2.5 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold ${
               isDark
-                ? 'border border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-                : 'border border-emerald-200 bg-emerald-50 text-emerald-700'
+                ? 'border border-emerald-500/30 bg-emerald-950/40 text-emerald-300'
+                : 'border border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-950/40 dark:text-emerald-300'
             }`}
           >
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
@@ -316,9 +324,26 @@ export function VitriLinkRenderer({
                     return (
                       <div
                         key={product.id}
-                        className="overflow-hidden rounded-xl bg-white/95 p-1.5 text-zinc-900 shadow-xs"
+                        style={
+                          isDark
+                            ? {
+                                backgroundColor: surfaceColor,
+                                color: textColor,
+                                borderColor,
+                              }
+                            : undefined
+                        }
+                        className={`overflow-hidden rounded-xl p-1.5 shadow-xs ${
+                          isDark
+                            ? 'border ring-1 ring-white/10'
+                            : 'bg-white/95 text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100'
+                        }`}
                       >
-                        <div className="aspect-square w-full overflow-hidden rounded-lg bg-zinc-100">
+                        <div
+                          className={`aspect-square w-full overflow-hidden rounded-lg ${
+                            isDark ? 'bg-zinc-800' : 'bg-zinc-100 dark:bg-zinc-800'
+                          }`}
+                        >
                           {thumbUrl ? (
                             <img
                               src={thumbUrl}
@@ -327,15 +352,29 @@ export function VitriLinkRenderer({
                               className="h-full w-full object-cover"
                             />
                           ) : (
-                            <div className="flex h-full w-full items-center justify-center text-zinc-400">
+                            <div
+                              className={`flex h-full w-full items-center justify-center ${
+                                isDark ? 'text-zinc-500' : 'text-zinc-400'
+                              }`}
+                            >
                               <ShoppingBag className="h-5 w-5" />
                             </div>
                           )}
                         </div>
-                        <p className="mt-1 truncate text-[10px] font-semibold text-zinc-800">
+                        <p
+                          style={isDark ? { color: textMutedColor } : undefined}
+                          className={`mt-1 truncate text-[10px] font-semibold ${
+                            isDark ? '' : 'text-zinc-800 dark:text-zinc-300'
+                          }`}
+                        >
                           {product.name}
                         </p>
-                        <p className="text-[10px] font-extrabold text-zinc-900">
+                        <p
+                          style={isDark ? { color: textColor } : undefined}
+                          className={`text-[10px] font-extrabold ${
+                            isDark ? '' : 'text-zinc-900 dark:text-zinc-50'
+                          }`}
+                        >
                           {formatCurrency(product.priceCents)}
                         </p>
                       </div>
@@ -401,7 +440,7 @@ export function VitriLinkRenderer({
                               ? hexToRgba(textOnPrimary, 0.18)
                               : hexToRgba(
                                   isOutline ? resolvedTheme.outlineColor : textColor,
-                                  0.08
+                                  isDark ? 0.12 : 0.08
                                 ),
                           }}
                           className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl"
@@ -416,7 +455,7 @@ export function VitriLinkRenderer({
                             ? hexToRgba(textOnPrimary, 0.18)
                             : hexToRgba(
                                 isOutline ? resolvedTheme.outlineColor : textColor,
-                                0.08
+                                isDark ? 0.12 : 0.08
                               ),
                         }}
                         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
@@ -572,7 +611,9 @@ export function VitriLinkRenderer({
           className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold transition hover:opacity-80"
         >
           <span>Criado com</span>
-          <span className="font-extrabold">VitriMini</span>
+          <span style={{ color: textColor }} className="font-extrabold">
+            VitriMini
+          </span>
         </a>
       </footer>
     </div>

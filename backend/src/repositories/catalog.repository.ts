@@ -9,6 +9,13 @@ export interface CreateProductPersistenceInput {
   imageUrl: string | null;
   orderIndex: number;
   available: boolean;
+  categoryId?: string | null;
+  categoryName?: string | null;
+}
+
+export interface CreateCategoryPersistenceInput {
+  name: string;
+  orderIndex: number;
 }
 
 export interface CreateTrialCatalogInput {
@@ -25,6 +32,7 @@ export interface CreateTrialCatalogInput {
   paymentNotice: string | null;
   deliveryDates: string[];
   notes: string | null;
+  categories?: CreateCategoryPersistenceInput[];
   products: CreateProductPersistenceInput[];
 }
 
@@ -42,6 +50,7 @@ export interface CreateDraftCatalogInput {
   paymentNotice: string | null;
   deliveryDates: string[];
   notes: string | null;
+  categories?: CreateCategoryPersistenceInput[];
   products: CreateProductPersistenceInput[];
 }
 
@@ -104,6 +113,14 @@ const OWNED_CATALOG_DETAIL_SELECT = {
   nextBillingAt: true,
   createdAt: true,
   updatedAt: true,
+  categories: {
+    orderBy: { orderIndex: 'asc' as const },
+    select: {
+      id: true,
+      name: true,
+      orderIndex: true,
+    },
+  },
   products: {
     orderBy: { orderIndex: 'asc' as const },
   },
@@ -138,6 +155,14 @@ const UPDATED_CATALOG_SELECT = {
   nextBillingAt: true,
   createdAt: true,
   updatedAt: true,
+  categories: {
+    orderBy: { orderIndex: 'asc' as const },
+    select: {
+      id: true,
+      name: true,
+      orderIndex: true,
+    },
+  },
   products: {
     orderBy: { orderIndex: 'asc' as const },
   },
@@ -311,7 +336,7 @@ export async function createTrialCatalogTx(input: CreateTrialCatalogInput) {
       return null;
     }
 
-    return tx.catalog.create({
+    const createdCatalog = await tx.catalog.create({
       data: {
         slug: input.slug,
         status: 'ACTIVE',
@@ -328,37 +353,90 @@ export async function createTrialCatalogTx(input: CreateTrialCatalogInput) {
         paymentNotice: input.paymentNotice,
         deliveryDates: input.deliveryDates,
         notes: input.notes,
-        products: {
-          create: input.products,
-        },
       },
     });
+
+    await persistInitialCategoriesAndProductsTx(
+      tx,
+      createdCatalog.id,
+      input.categories ?? [],
+      input.products
+    );
+
+    return createdCatalog;
   });
 }
 
 export async function createDraftCatalog(input: CreateDraftCatalogInput) {
-  return prisma.catalog.create({
-    data: {
-      slug: input.slug,
-      status: 'DRAFT',
-      isTrial: false,
-      planType: input.planType,
-      userId: input.userId,
-      storeName: input.storeName,
-      logoUrl: input.logoUrl,
-      themeColor: input.themeColor,
-      whatsapp: input.whatsapp,
-      pixKey: input.pixKey,
-      depositPct: input.depositPct,
-      minOrderCents: input.minOrderCents,
-      paymentNotice: input.paymentNotice,
-      deliveryDates: input.deliveryDates,
-      notes: input.notes,
-      products: {
-        create: input.products,
+  return prisma.$transaction(async (tx) => {
+    const createdCatalog = await tx.catalog.create({
+      data: {
+        slug: input.slug,
+        status: 'DRAFT',
+        isTrial: false,
+        planType: input.planType,
+        userId: input.userId,
+        storeName: input.storeName,
+        logoUrl: input.logoUrl,
+        themeColor: input.themeColor,
+        whatsapp: input.whatsapp,
+        pixKey: input.pixKey,
+        depositPct: input.depositPct,
+        minOrderCents: input.minOrderCents,
+        paymentNotice: input.paymentNotice,
+        deliveryDates: input.deliveryDates,
+        notes: input.notes,
       },
-    },
+    });
+
+    await persistInitialCategoriesAndProductsTx(
+      tx,
+      createdCatalog.id,
+      input.categories ?? [],
+      input.products
+    );
+
+    return createdCatalog;
   });
+}
+
+export async function persistInitialCategoriesAndProductsTx(
+  tx: Prisma.TransactionClient,
+  catalogId: string,
+  categories: CreateCategoryPersistenceInput[],
+  products: CreateProductPersistenceInput[]
+) {
+  const categoryIdByLowerName = new Map<string, string>();
+  for (const cat of categories) {
+    const createdCat = await tx.category.create({
+      data: {
+        catalogId,
+        name: cat.name,
+        orderIndex: cat.orderIndex,
+      },
+      select: { id: true, name: true },
+    });
+    categoryIdByLowerName.set(createdCat.name.trim().toLowerCase(), createdCat.id);
+  }
+
+  for (const prod of products) {
+    const matchedCategoryId = prod.categoryName
+      ? categoryIdByLowerName.get(prod.categoryName.trim().toLowerCase()) ?? null
+      : prod.categoryId ?? null;
+
+    await tx.product.create({
+      data: {
+        catalogId,
+        name: prod.name,
+        description: prod.description,
+        priceCents: prod.priceCents,
+        imageUrl: prod.imageUrl,
+        orderIndex: prod.orderIndex,
+        available: prod.available,
+        categoryId: matchedCategoryId,
+      },
+    });
+  }
 }
 
 export async function createCatalogPaymentRecord(input: {
@@ -613,6 +691,14 @@ export async function findPublicCatalogBySlug(slug: string) {
       notes: true,
       bioLinksConfig: true,
       expiresAt: true,
+      categories: {
+        orderBy: { orderIndex: 'asc' },
+        select: {
+          id: true,
+          name: true,
+          orderIndex: true,
+        },
+      },
       products: {
         orderBy: { orderIndex: 'asc' },
         select: {
@@ -623,6 +709,7 @@ export async function findPublicCatalogBySlug(slug: string) {
           imageUrl: true,
           orderIndex: true,
           available: true,
+          categoryId: true,
         },
       },
     },
@@ -670,7 +757,12 @@ export async function findOwnedCatalogWithProducts(
 
   return prisma.catalog.findFirst({
     where,
-    include: { products: true },
+    include: {
+      products: true,
+      categories: {
+        select: { id: true },
+      },
+    },
   });
 }
 
@@ -706,18 +798,27 @@ export async function updateOwnedCatalogAndProductsTx(params: {
       }
 
       for (const item of params.preparedProducts) {
+        const productData = {
+          name: item.payload.name,
+          description: item.payload.description,
+          priceCents: item.payload.priceCents,
+          imageUrl: item.payload.imageUrl,
+          orderIndex: item.payload.orderIndex,
+          available: item.payload.available,
+          categoryId: item.payload.categoryId ?? null,
+        };
         if (item.existingId) {
           await tx.product.updateMany({
             where: {
               id: item.existingId,
               catalogId: params.catalogId,
             },
-            data: item.payload,
+            data: productData,
           });
         } else {
           await tx.product.create({
             data: {
-              ...item.payload,
+              ...productData,
               catalogId: params.catalogId,
             },
           });
@@ -948,5 +1049,109 @@ export async function confirmAuthorizedSubscriptionPaymentTx(params: {
       paymentType,
       previousPreapproval,
     };
+  });
+}
+
+export async function findOwnedCatalogCategoriesForCheck(
+  catalogId: string,
+  userId: string
+) {
+  return prisma.catalog.findFirst({
+    where: { id: catalogId, userId },
+    select: {
+      id: true,
+      planType: true,
+      isTrial: true,
+      categories: {
+        orderBy: { orderIndex: 'asc' },
+        select: {
+          id: true,
+          name: true,
+          orderIndex: true,
+        },
+      },
+    },
+  });
+}
+
+export async function createCatalogCategoryDb(params: {
+  catalogId: string;
+  name: string;
+  orderIndex: number;
+}) {
+  return prisma.category.create({
+    data: {
+      catalogId: params.catalogId,
+      name: params.name,
+      orderIndex: params.orderIndex,
+    },
+    select: {
+      id: true,
+      name: true,
+      orderIndex: true,
+    },
+  });
+}
+
+export async function updateCatalogCategoryDb(params: {
+  catalogId: string;
+  categoryId: string;
+  name?: string;
+  orderIndex?: number;
+}) {
+  return prisma.category.update({
+    where: {
+      id: params.categoryId,
+      catalogId: params.catalogId,
+    },
+    data: {
+      ...(params.name !== undefined ? { name: params.name } : {}),
+      ...(params.orderIndex !== undefined ? { orderIndex: params.orderIndex } : {}),
+    },
+    select: {
+      id: true,
+      name: true,
+      orderIndex: true,
+    },
+  });
+}
+
+export async function reorderCatalogCategoriesDb(params: {
+  catalogId: string;
+  orderedIds: string[];
+}) {
+  return prisma.$transaction(async (tx) => {
+    for (let i = 0; i < params.orderedIds.length; i++) {
+      await tx.category.updateMany({
+        where: {
+          id: params.orderedIds[i],
+          catalogId: params.catalogId,
+        },
+        data: { orderIndex: i },
+      });
+    }
+
+    return tx.category.findMany({
+      where: { catalogId: params.catalogId },
+      orderBy: { orderIndex: 'asc' },
+      select: {
+        id: true,
+        name: true,
+        orderIndex: true,
+      },
+    });
+  });
+}
+
+export async function deleteCatalogCategoryDb(params: {
+  catalogId: string;
+  categoryId: string;
+}) {
+  return prisma.category.delete({
+    where: {
+      id: params.categoryId,
+      catalogId: params.catalogId,
+    },
+    select: { id: true },
   });
 }

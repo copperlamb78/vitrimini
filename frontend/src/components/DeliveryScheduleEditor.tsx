@@ -216,9 +216,9 @@ export function DeliveryScheduleEditor({
 
   return (
     <div className="space-y-3">
-      <div className="rounded-xl border border-stone-200 bg-stone-50/80 p-3.5 space-y-3.5">
+      <div className="rounded-xl border border-zinc-200 bg-zinc-50/80 p-3.5 space-y-3.5 dark:border-zinc-800 dark:bg-zinc-900/60">
         {/* Seletor de 3 Modos */}
-        <div className="grid grid-cols-3 gap-1 rounded-xl border border-stone-200 bg-white p-1">
+        <div className="grid grid-cols-3 gap-1 rounded-xl border border-zinc-200 bg-white p-1 dark:border-zinc-800 dark:bg-zinc-900">
           {[
             { id: 'quick' as const, label: 'Rápido', icon: Zap },
             { id: 'recurring' as const, label: 'Semanal', icon: Repeat },
@@ -234,7 +234,7 @@ export function DeliveryScheduleEditor({
                 className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-bold transition ${
                   active
                     ? `${theme.primaryBg} ${theme.buttonText} shadow-2xs`
-                    : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900'
+                    : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -247,7 +247,7 @@ export function DeliveryScheduleEditor({
         {/* Modo 1 — Sem data fixa / Rápido */}
         {mode === 'quick' && (
           <div className="space-y-2">
-            <p className="text-[11px] font-medium text-stone-500">
+            <p className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
               Ative ou desative com 1 clique as opções de atendimento rápido:
             </p>
             <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
@@ -258,10 +258,11 @@ export function DeliveryScheduleEditor({
                     key={opt}
                     type="button"
                     onClick={() => toggleQuickOption(opt)}
+                    style={active ? { borderColor: theme.hex } : undefined}
                     className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition ${
                       active
-                        ? `${theme.softBorder} ${theme.softBg} ${theme.softText}`
-                        : 'border-stone-200 bg-white text-stone-700 hover:bg-stone-100'
+                        ? `${theme.softBorder} ${theme.softBg} ${theme.softText} dark:bg-zinc-800 dark:text-zinc-50`
+                        : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800/70 dark:text-zinc-200 dark:hover:bg-zinc-700/80'
                     }`}
                   >
                     <span className="truncate">{opt}</span>
@@ -277,7 +278,7 @@ export function DeliveryScheduleEditor({
         {mode === 'recurring' && (
           <div className="space-y-3">
             <div>
-              <span className="block text-[11px] font-semibold text-stone-600">
+              <span className="block text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">
                 Dias da semana (não expira)
               </span>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -291,7 +292,7 @@ export function DeliveryScheduleEditor({
                       className={`rounded-lg border px-2.5 py-1.5 text-xs font-bold transition ${
                         active
                           ? `${theme.primaryBg} ${theme.buttonText} border-transparent`
-                          : 'border-stone-200 bg-white text-stone-600 hover:bg-stone-100'
+                          : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800/70 dark:text-zinc-300 dark:hover:bg-zinc-700/80'
                       }`}
                     >
                       {day.short}
@@ -302,7 +303,7 @@ export function DeliveryScheduleEditor({
             </div>
 
             <div>
-              <span className="block text-[11px] font-semibold text-stone-600">
+              <span className="block text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">
                 Turnos (selecione um ou mais)
               </span>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -315,10 +316,11 @@ export function DeliveryScheduleEditor({
                       onClick={() =>
                         toggleShift(shift, recurringShifts, setRecurringShifts)
                       }
+                      style={active ? { borderColor: theme.hex } : undefined}
                       className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
                         active
-                          ? `${theme.softBorder} ${theme.softBg} ${theme.softText}`
-                          : 'border-stone-200 bg-white text-stone-600 hover:bg-stone-100'
+                          ? `${theme.softBorder} ${theme.softBg} ${theme.softText} dark:bg-zinc-800 dark:text-zinc-50`
+                          : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800/70 dark:text-zinc-300 dark:hover:bg-zinc-700/80'
                       }`}
                     >
                       {shift}
@@ -328,10 +330,13 @@ export function DeliveryScheduleEditor({
                 <button
                   type="button"
                   onClick={() => setRecurringCustomEnabled((v) => !v)}
+                  style={
+                    recurringCustomEnabled ? { borderColor: theme.hex } : undefined
+                  }
                   className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
                     recurringCustomEnabled
-                      ? `${theme.softBorder} ${theme.softBg} ${theme.softText}`
-                      : 'border-stone-200 bg-white text-stone-600 hover:bg-stone-100'
+                      ? `${theme.softBorder} ${theme.softBg} ${theme.softText} dark:bg-zinc-800 dark:text-zinc-50`
+                      : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800/70 dark:text-zinc-300 dark:hover:bg-zinc-700/80'
                   }`}
                 >
                   Personalizado
@@ -345,7 +350,7 @@ export function DeliveryScheduleEditor({
                   value={recurringCustomShift}
                   onChange={(e) => setRecurringCustomShift(e.target.value)}
                   placeholder="Ex: 18h às 22h"
-                  className="mt-2 w-full rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs outline-none focus:border-stone-900"
+                  className="mt-2 w-full rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-800/70 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-500"
                 />
               )}
             </div>
@@ -366,7 +371,7 @@ export function DeliveryScheduleEditor({
         {mode === 'specific' && (
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[11px] font-semibold text-stone-600">
+              <span className="text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">
                 Escolha a data (somente futuras)
               </span>
               <div className="flex items-center gap-1">
@@ -382,7 +387,7 @@ export function DeliveryScheduleEditor({
                     className={`rounded-lg border px-2 py-1 text-[11px] font-bold transition ${
                       dateInput === shortcut.iso
                         ? `${theme.primaryBg} ${theme.buttonText} border-transparent`
-                        : 'border-stone-200 bg-white text-stone-600 hover:bg-stone-100'
+                        : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800/70 dark:text-zinc-300 dark:hover:bg-zinc-700/80'
                     }`}
                   >
                     {shortcut.label}
@@ -398,7 +403,7 @@ export function DeliveryScheduleEditor({
                   min={todayIso}
                   value={dateInput}
                   onChange={(e) => setDateInput(e.target.value)}
-                  className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-800 outline-none focus:border-stone-900"
+                  className="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-800 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-800/70 dark:text-zinc-100 dark:[color-scheme:dark] dark:focus:border-zinc-500"
                 />
               </div>
 
@@ -413,10 +418,11 @@ export function DeliveryScheduleEditor({
                         onClick={() =>
                           toggleShift(shift, specificShifts, setSpecificShifts)
                         }
+                        style={active ? { borderColor: theme.hex } : undefined}
                         className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
                           active
-                            ? `${theme.softBorder} ${theme.softBg} ${theme.softText}`
-                            : 'border-stone-200 bg-white text-stone-600 hover:bg-stone-100'
+                            ? `${theme.softBorder} ${theme.softBg} ${theme.softText} dark:bg-zinc-800 dark:text-zinc-50`
+                            : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800/70 dark:text-zinc-300 dark:hover:bg-zinc-700/80'
                         }`}
                       >
                         {shift}
@@ -426,10 +432,13 @@ export function DeliveryScheduleEditor({
                   <button
                     type="button"
                     onClick={() => setSpecificCustomEnabled((v) => !v)}
+                    style={
+                      specificCustomEnabled ? { borderColor: theme.hex } : undefined
+                    }
                     className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
                       specificCustomEnabled
-                        ? `${theme.softBorder} ${theme.softBg} ${theme.softText}`
-                        : 'border-stone-200 bg-white text-stone-600 hover:bg-stone-100'
+                        ? `${theme.softBorder} ${theme.softBg} ${theme.softText} dark:bg-zinc-800 dark:text-zinc-50`
+                        : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800/70 dark:text-zinc-300 dark:hover:bg-zinc-700/80'
                     }`}
                   >
                     Personalizado
@@ -443,7 +452,7 @@ export function DeliveryScheduleEditor({
                     value={specificCustomShift}
                     onChange={(e) => setSpecificCustomShift(e.target.value)}
                     placeholder="Ex: 18h às 22h"
-                    className="mt-2 w-full rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs outline-none focus:border-stone-900"
+                    className="mt-2 w-full rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-800/70 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-500"
                   />
                 )}
               </div>
@@ -462,7 +471,7 @@ export function DeliveryScheduleEditor({
         )}
 
         {feedback && (
-          <p className="text-[11px] font-semibold text-amber-700">{feedback}</p>
+          <p className="text-[11px] font-semibold text-rose-600 dark:text-rose-400">{feedback}</p>
         )}
       </div>
 
@@ -470,14 +479,14 @@ export function DeliveryScheduleEditor({
       {value.length > 0 ? (
         <div>
           <div className="mb-1.5 flex items-center justify-between gap-2">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-400">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-zinc-400 dark:text-zinc-400">
               Datas / Turnos ativos ({value.length})
             </p>
             {expiredSlots.length > 0 && (
               <button
                 type="button"
                 onClick={handleClearExpired}
-                className="inline-flex items-center gap-1 rounded-lg bg-red-50 px-2 py-0.5 text-[11px] font-bold text-red-700 transition hover:bg-red-100"
+                className="inline-flex items-center gap-1 rounded-lg bg-red-50 px-2 py-0.5 text-[11px] font-bold text-red-700 transition hover:bg-red-100 dark:bg-red-500/15 dark:text-red-300 dark:hover:bg-red-500/25"
               >
                 <Trash2 className="h-3 w-3" />
                 Limpar vencidas ({expiredSlots.length})
@@ -493,15 +502,15 @@ export function DeliveryScheduleEditor({
                   key={slot}
                   className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold ${
                     expired
-                      ? 'border-red-200 bg-red-50/70 text-red-700'
-                      : `${theme.softBg} ${theme.softText} border-black/5`
+                      ? 'border-red-200 bg-red-50/70 text-red-700 dark:border-red-500/25 dark:bg-red-500/15 dark:text-red-300'
+                      : `${theme.softBg} ${theme.softText} border-black/5 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100`
                   }`}
                 >
                   <span className={expired ? 'line-through opacity-80' : ''}>
                     {slot}
                   </span>
                   {expired && (
-                    <span className="rounded bg-red-200/80 px-1 py-0.5 text-[9px] font-extrabold uppercase text-red-800">
+                    <span className="rounded bg-red-200/80 px-1 py-0.5 text-[9px] font-extrabold uppercase text-red-800 dark:bg-red-500/25 dark:text-red-200">
                       Expirada
                     </span>
                   )}
@@ -509,7 +518,7 @@ export function DeliveryScheduleEditor({
                     type="button"
                     onClick={() => handleRemoveSlot(slot)}
                     aria-label={`Remover ${slot}`}
-                    className="rounded-full p-0.5 hover:bg-black/10"
+                    className="rounded-full p-0.5 hover:bg-black/10 dark:hover:bg-white/10"
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -519,7 +528,7 @@ export function DeliveryScheduleEditor({
           </div>
         </div>
       ) : (
-        <p className="text-xs text-stone-400">
+        <p className="text-xs text-zinc-400 dark:text-zinc-400">
           Nenhuma data fixa cadastrada — o cliente poderá informar uma preferência de horário livremente no pedido.
         </p>
       )}

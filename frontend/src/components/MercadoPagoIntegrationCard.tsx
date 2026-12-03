@@ -17,6 +17,7 @@ import { ToggleSwitch } from './ToggleSwitch';
 export interface MpCatalogMeta {
   id: string;
   hasProAccess?: boolean;
+  canUseMercadoPago?: boolean;
   mpConnected?: boolean;
   onlinePaymentEnabled?: boolean;
   mpAcceptPix?: boolean;
@@ -141,34 +142,34 @@ export function MercadoPagoIntegrationCard({
   }
 
   return (
-    <section className="rounded-2xl border border-zinc-200 bg-zinc-50/70 p-4 shadow-2xs">
+    <section className="rounded-2xl border border-zinc-200 bg-zinc-50/70 p-4 shadow-2xs dark:border-zinc-800 dark:bg-zinc-900">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <CreditCard className="h-4 w-4 text-rose-600" />
-          <h3 className="text-sm font-extrabold text-zinc-900">
+          <CreditCard className="h-4 w-4 text-rose-600 dark:text-rose-400" />
+          <h3 className="text-sm font-extrabold text-zinc-900 dark:text-zinc-50">
             Recebimento Online (Mercado Pago)
           </h3>
         </div>
         <div className="flex items-center gap-2">
           {feedback?.type === 'success' && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300">
               <Check className="h-3 w-3" />
               {feedback.text.replace(/^✓\s*/, '')}
             </span>
           )}
-          <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-0.5 text-[10px] font-bold uppercase text-rose-700">
+          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold uppercase text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300">
             <Sparkles className="h-3 w-3" />
-            Plano Pro
+            Essencial & Pro
           </span>
         </div>
       </div>
 
-      {!catalogMeta.hasProAccess ? (
+      {catalogMeta.canUseMercadoPago === false ? (
         <div className="mt-3 space-y-2.5">
-          <p className="text-xs leading-relaxed text-zinc-600">
+          <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
             Receba pagamentos automáticos no Pix e Cartão direto na sua conta
-            Mercado Pago, com baixa automática dos pedidos pagos. Disponível no{' '}
-            <strong>Plano Pro</strong> (R$ 14,90/mês ou R$ 149,00/ano).
+            Mercado Pago, com baixa automática dos pedidos pagos. Disponível em
+            qualquer vitrine ativa (Essencial, Pro ou Teste grátis).
           </p>
           <button
             type="button"
@@ -176,17 +177,17 @@ export function MercadoPagoIntegrationCard({
             className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white shadow-xs transition-all hover:bg-rose-700 active:scale-[0.98]"
           >
             <Sparkles className="h-3.5 w-3.5" />
-            Fazer upgrade para o Plano Pro
+            Ativar ou renovar vitrine
           </button>
         </div>
       ) : !catalogMeta.mpConnected ? (
         <div className="mt-3 space-y-2.5">
-          <p className="text-xs leading-relaxed text-zinc-600">
+          <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
             Conecte sua conta Mercado Pago para que seus clientes paguem na hora
             por Pix ou Cartão, com o dinheiro caindo direto para você.
           </p>
-          <p className="rounded-xl border border-zinc-200 bg-white px-3 py-2 text-[11px] leading-relaxed text-zinc-600">
-            <strong>Importante:</strong> a VitriMini cobra 0% de comissão. Sobre
+          <p className="rounded-xl border border-zinc-200 bg-white px-3 py-2 text-[11px] leading-relaxed text-zinc-600 dark:border-zinc-800 dark:bg-zinc-800/70 dark:text-zinc-300">
+            <strong className="text-zinc-900 dark:text-zinc-100">Importante:</strong> a VitriMini cobra 0% de comissão. Sobre
             as vendas pagas online, aplicam-se apenas as taxas padrão da sua
             própria conta do Mercado Pago (Pix ou Cartão).
           </p>
@@ -207,8 +208,8 @@ export function MercadoPagoIntegrationCard({
         </div>
       ) : (
         <div className="mt-3 space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs">
-            <span className="font-bold text-emerald-800">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs dark:border-emerald-500/25 dark:bg-emerald-500/15">
+            <span className="font-bold text-emerald-800 dark:text-emerald-300">
               Conta Mercado Pago conectada
             </span>
             <button
@@ -236,7 +237,7 @@ export function MercadoPagoIntegrationCard({
                   setBusyField(null);
                 }
               }}
-              className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-red-600 hover:underline disabled:opacity-60"
+              className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-red-600 hover:underline disabled:opacity-60 dark:text-red-400"
             >
               {busyField === 'disconnect' ? (
                 <Loader2 className="h-3 w-3 animate-spin" />
@@ -277,7 +278,7 @@ export function MercadoPagoIntegrationCard({
           {feedback?.type === 'error' && (
             <div
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700"
+              className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700 dark:border-red-500/25 dark:bg-red-500/15 dark:text-red-300"
             >
               {feedback.text}
             </div>
