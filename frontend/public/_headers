@@ -1,0 +1,61 @@
+# Assets com hash do Vite: cache imutável de 1 ano
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# HTML e rotas do SPA (evita HTML obsoleto apontando para chunks antigos após deploy)
+/
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/*.html
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/c/*
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/*/links
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/cardapio-digital-whatsapp
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/catalogo-online-roupas
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/vitrine-digital-confeitaria
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/link-pedidos-instagram
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/criar
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/entrar
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/redefinir-senha
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/minhas-vitrines
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/meus-pedidos
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/pedido/*
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/painel/*
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/editar/*
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/super-admin
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/termos
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/privacidade
+  Cache-Control: no-cache, no-store, must-revalidate
