@@ -1,4 +1,9 @@
 import { API_BASE_URL } from '../utils/format';
+import {
+  isBotUserAgent,
+  isChunkReloadInProgress,
+  isDynamicImportError,
+} from '../utils/chunkRecovery';
 import { getAccessToken, getImpersonationToken } from './api';
 import type {
   AdminCatalogItem,
@@ -378,6 +383,20 @@ export function reportClientError(payload: {
   severity?: 'CRITICAL' | 'ERROR' | 'WARNING';
 }) {
   try {
+    if (isChunkReloadInProgress()) {
+      return;
+    }
+
+    let effectiveSeverity = payload.severity;
+    if (isDynamicImportError(payload.message, payload.stack)) {
+      if (isBotUserAgent()) {
+        return;
+      }
+      if (!effectiveSeverity || effectiveSeverity === 'CRITICAL' || effectiveSeverity === 'ERROR') {
+        effectiveSeverity = 'WARNING';
+      }
+    }
+
     const key = `${payload.route || ''}|${payload.message.slice(0, 120)}`;
     const now = Date.now();
     const last = reportedClientErrors.get(key);
@@ -397,7 +416,10 @@ export function reportClientError(payload: {
         'Content-Type': 'application/json',
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({
+        ...payload,
+        ...(effectiveSeverity ? { severity: effectiveSeverity } : {}),
+      }),
     }).catch(() => undefined);
   } catch {
     // Nunca quebra a UI por falha de telemetria
