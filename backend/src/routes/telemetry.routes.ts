@@ -46,9 +46,28 @@ const EXTENSION_NOISE_PATTERNS = [
   /Script error\.?$/i,
 ];
 
+const DYNAMIC_IMPORT_ERROR_PATTERNS = [
+  /failed to fetch dynamically imported module/i,
+  /importing a module script failed/i,
+  /error loading dynamically imported module/i,
+  /unable to preload css/i,
+];
+
+const BOT_USER_AGENT_REGEX =
+  /Googlebot|Google-InspectionTool|bingbot|crawler|spider|WhatsApp|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|Slackbot|TelegramBot|Discordbot|Applebot|Pinterest|\bbot\b/i;
+
 function isBrowserExtensionNoise(message: string, stack?: string): boolean {
   const combined = `${message}\n${stack || ''}`;
   return EXTENSION_NOISE_PATTERNS.some((pattern) => pattern.test(combined));
+}
+
+function isDynamicImportError(message: string, stack?: string): boolean {
+  const combined = `${message}\n${stack || ''}`;
+  return DYNAMIC_IMPORT_ERROR_PATTERNS.some((pattern) => pattern.test(combined));
+}
+
+function isBotUserAgent(userAgent: unknown): boolean {
+  return typeof userAgent === 'string' && BOT_USER_AGENT_REGEX.test(userAgent);
 }
 
 // POST /api/telemetry/client-error
@@ -67,11 +86,22 @@ router.post('/client-error', clientErrorRateLimiter, (req: Request, res: Respons
     return;
   }
 
+  const userAgent = req.headers['user-agent'];
+  let effectiveSeverity = severity ?? 'ERROR';
+
+  if (isDynamicImportError(message, stack)) {
+    if (isBotUserAgent(userAgent)) {
+      res.status(204).send();
+      return;
+    }
+    effectiveSeverity = 'WARNING';
+  }
+
   const userId = getOptionalAuthUserId(req);
 
   captureSystemError({
     source: 'FRONTEND',
-    severity: severity ?? 'ERROR',
+    severity: effectiveSeverity,
     category: category ?? 'RUNTIME',
     message,
     stack,
@@ -81,8 +111,8 @@ router.post('/client-error', clientErrorRateLimiter, (req: Request, res: Respons
     context: {
       ...context,
       userAgent:
-        typeof req.headers['user-agent'] === 'string'
-          ? req.headers['user-agent'].slice(0, 180)
+        typeof userAgent === 'string'
+          ? userAgent.slice(0, 180)
           : undefined,
     },
   });
