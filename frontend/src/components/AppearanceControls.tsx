@@ -10,8 +10,10 @@ import {
   CURATED_BG_COLORS,
   CURATED_PRIMARY_COLORS,
   getContrastTextColor,
+  getRelativeLuminance,
   hexToRgba,
 } from '../utils/storeTheme';
+import { useTheme } from '../contexts/ThemeContext';
 
 export interface AppearanceControlsProps {
   value: StoreAppearanceConfig;
@@ -55,6 +57,7 @@ export function AppearanceControls({
   disabled = false,
   allowRelaxedShape = true,
 }: AppearanceControlsProps) {
+  const { isDark: appIsDark } = useTheme();
   const [activeTab, setActiveTab] = useState<AppearanceTab>('background');
   const bgColorInputRef = useRef<HTMLInputElement | null>(null);
   const primaryColorInputRef = useRef<HTMLInputElement | null>(null);
@@ -90,7 +93,13 @@ export function AppearanceControls({
     onChange,
   };
 
-  const textOnPrimary = getContrastTextColor(primaryColor);
+  // No modo escuro do app, cores primárias muito escuras (ex.: Grafite #18181B)
+  // ficam invisíveis sobre o fundo escuro; eleva o destaque visual dos controles.
+  const uiAccentColor =
+    appIsDark && getRelativeLuminance(primaryColor) < 0.08
+      ? '#F4F4F5'
+      : primaryColor;
+  const uiTextOnAccent = getContrastTextColor(uiAccentColor);
 
   const isCustomBg = !CURATED_BG_COLORS.some(
     (c) => c.hex.toUpperCase() === bgColor
@@ -245,8 +254,8 @@ export function AppearanceControls({
                 style={
                   active
                     ? {
-                        backgroundColor: hexToRgba(primaryColor, 0.16),
-                        borderColor: primaryColor,
+                        backgroundColor: hexToRgba(uiAccentColor, 0.16),
+                        borderColor: uiAccentColor,
                       }
                     : undefined
                 }
@@ -283,8 +292,8 @@ export function AppearanceControls({
               style={
                 active
                   ? {
-                      backgroundColor: primaryColor,
-                      color: textOnPrimary,
+                      backgroundColor: uiAccentColor,
+                      color: uiTextOnAccent,
                     }
                   : undefined
               }
@@ -501,8 +510,8 @@ export function AppearanceControls({
                     style={
                       active
                         ? {
-                            backgroundColor: hexToRgba(primaryColor, 0.14),
-                            borderColor: primaryColor,
+                            backgroundColor: hexToRgba(uiAccentColor, 0.14),
+                            borderColor: uiAccentColor,
                           }
                         : undefined
                     }
@@ -513,7 +522,7 @@ export function AppearanceControls({
                       }`}
                       style={
                         active
-                          ? { backgroundColor: primaryColor }
+                          ? { backgroundColor: uiAccentColor }
                           : undefined
                       }
                     />
@@ -552,9 +561,9 @@ export function AppearanceControls({
                     style={
                       active
                         ? {
-                            backgroundColor: primaryColor,
-                            borderColor: primaryColor,
-                            color: textOnPrimary,
+                            backgroundColor: uiAccentColor,
+                            borderColor: uiAccentColor,
+                            color: uiTextOnAccent,
                           }
                         : undefined
                     }

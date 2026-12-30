@@ -109,89 +109,99 @@ export const CatalogLivePreview = memo(function CatalogLivePreview({
           />
         )}
 
-        {/* Header da vitrine */}
-        <div
-          style={{
-            background: `linear-gradient(135deg, ${resolvedTheme.primaryColor} 0%, ${hexToRgba(resolvedTheme.primaryColor, 0.85)} 100%)`,
-            color: resolvedTheme.textOnPrimary,
-          }}
-          className="relative z-10 px-4 py-5"
-        >
-          <div className="flex items-center gap-3">
-            {logoUrl ? (
-              <img
-                src={logoUrl}
-                alt={`Logo da vitrine ${displayTitle}`}
-                className="h-12 w-12 shrink-0 rounded-full border-2 border-white/85 bg-white object-cover shadow-md dark:border-white/30 dark:bg-zinc-900"
-              />
-            ) : (
-              <div
-                style={{
-                  backgroundColor: resolvedTheme.surfaceColor,
-                  color: resolvedTheme.primaryColor,
-                }}
-                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-white/85 shadow-md dark:border-white/30"
-              >
-                <span className="text-sm font-black tracking-tight">
-                  {initials}
-                </span>
+        {/* Cover visual estilo iFood + Logo sobreposta */}
+        <div className="relative z-10">
+          <div
+            style={{
+              background: `linear-gradient(125deg, ${resolvedTheme.primaryColor} 0%, ${resolvedTheme.isDark ? '#18181B' : '#1F1A17'} 155%)`,
+            }}
+            className="relative z-0 h-20 w-full overflow-hidden"
+          >
+            <div
+              aria-hidden="true"
+              style={{
+                backgroundImage:
+                  'radial-gradient(rgba(255,255,255,0.22) 1px, transparent 1px)',
+                backgroundSize: '14px 14px',
+              }}
+              className="pointer-events-none absolute inset-0"
+            />
+          </div>
+
+          <div className="relative z-10 px-3">
+            <div className="flex items-start gap-2.5">
+              <div className="-mt-6 shrink-0">
+                {logoUrl ? (
+                  <img
+                    src={logoUrl}
+                    alt={`Logo da vitrine ${displayTitle}`}
+                    style={{ borderColor: resolvedTheme.bgColor }}
+                    className="h-14 w-14 rounded-2xl border-4 bg-white object-cover shadow-md dark:bg-zinc-900"
+                  />
+                ) : (
+                  <div
+                    style={{
+                      backgroundColor: resolvedTheme.surfaceColor,
+                      borderColor: resolvedTheme.bgColor,
+                      color: resolvedTheme.outlineColor,
+                    }}
+                    className="flex h-14 w-14 items-center justify-center rounded-2xl border-4 shadow-md"
+                  >
+                    <span className="text-sm font-extrabold tracking-tight">
+                      {initials}
+                    </span>
+                  </div>
+                )}
               </div>
-            )}
-            <div className="min-w-0">
-              <p className="truncate text-base font-extrabold leading-tight">
-                {displayTitle}
-              </p>
-              {paymentNotice?.trim() && (
+              <div className="min-w-0 flex-1 pt-2">
                 <p
-                  style={{ color: hexToRgba(resolvedTheme.textOnPrimary, 0.9) }}
-                  className="mt-0.5 text-[11px]"
+                  style={{ color: resolvedTheme.textColor }}
+                  className="truncate text-sm font-extrabold leading-tight"
                 >
-                  {paymentNotice}
+                  {displayTitle}
                 </p>
-              )}
+                {paymentNotice?.trim() ? (
+                  <p
+                    style={{ color: resolvedTheme.textMutedColor }}
+                    className="mt-0.5 truncate text-[10px] font-medium"
+                  >
+                    {paymentNotice}
+                  </p>
+                ) : (
+                  <p
+                    style={{ color: resolvedTheme.textMutedColor }}
+                    className="mt-0.5 flex items-center gap-1 text-[10px] font-medium"
+                  >
+                    <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                    Aberto para encomendas
+                  </p>
+                )}
+              </div>
             </div>
           </div>
         </div>
 
-        <div className="relative z-10 space-y-3 p-3">
-          {/* Datas / Turnos ativos (sem vencidas) */}
+        <div className="relative z-10 space-y-2.5 p-3">
+          {/* Faixa compacta de datas/turnos */}
           {activeDates.length > 0 && (
-            <div
-              style={{
-                backgroundColor: resolvedTheme.surfaceColor,
-                borderColor: resolvedTheme.borderColor,
-              }}
-              className={`${resolvedTheme.radiusClass} border p-2.5`}
-            >
-              <div
-                style={{ color: resolvedTheme.textMutedColor }}
-                className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide"
-              >
-                <Calendar
-                  style={{ color: resolvedTheme.outlineColor }}
-                  className="h-3.5 w-3.5"
-                />
-                Datas e turnos disponíveis
-              </div>
-              <div className="mt-1.5 flex flex-wrap gap-1">
-                {activeDates.map((date) => (
-                  <span
-                    key={date}
-                    style={{
-                      backgroundColor: hexToRgba(
-                        resolvedTheme.primaryColor,
-                        resolvedTheme.isDark ? 0.2 : 0.1
-                      ),
-                      color: resolvedTheme.isDark
-                        ? '#FAFAFA'
-                        : resolvedTheme.outlineColor,
-                    }}
-                    className="rounded-md px-2 py-0.5 text-[10px] font-semibold"
-                  >
-                    {date}
-                  </span>
-                ))}
-              </div>
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+              {activeDates.map((date) => (
+                <span
+                  key={date}
+                  style={{
+                    backgroundColor: resolvedTheme.surfaceColor,
+                    borderColor: resolvedTheme.borderColor,
+                    color: resolvedTheme.textColor,
+                  }}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-semibold"
+                >
+                  <Calendar
+                    style={{ color: resolvedTheme.outlineColor }}
+                    className="h-3 w-3 shrink-0"
+                  />
+                  {date}
+                </span>
+              ))}
             </div>
           )}
 
@@ -236,19 +246,25 @@ export const CatalogLivePreview = memo(function CatalogLivePreview({
             </div>
           )}
 
-          {/* Avisos */}
+          {/* Avisos adaptados ao tema da loja */}
           {notes.trim() && (
             <div
-              className={`flex items-start gap-2 ${resolvedTheme.radiusClass} border p-2.5 text-[11px] ${
-                resolvedTheme.isDark
-                  ? 'border-indigo-500/30 bg-indigo-950/40 text-indigo-200'
-                  : 'border-indigo-200 bg-indigo-50 text-indigo-900 dark:border-indigo-200 dark:bg-indigo-50 dark:text-indigo-900'
-              }`}
+              style={{
+                backgroundColor: hexToRgba(
+                  resolvedTheme.primaryColor,
+                  resolvedTheme.isDark ? 0.14 : 0.08
+                ),
+                borderColor: hexToRgba(
+                  resolvedTheme.primaryColor,
+                  resolvedTheme.isDark ? 0.28 : 0.18
+                ),
+                color: resolvedTheme.textColor,
+              }}
+              className={`flex items-start gap-2 ${resolvedTheme.radiusClass} border p-2.5 text-[11px]`}
             >
               <Info
-                className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
-                  resolvedTheme.isDark ? 'text-indigo-400' : 'text-indigo-600'
-                }`}
+                style={{ color: resolvedTheme.outlineColor }}
+                className="mt-0.5 h-3.5 w-3.5 shrink-0"
               />
               <p className="whitespace-pre-line leading-relaxed">{notes}</p>
             </div>
@@ -276,23 +292,26 @@ export const CatalogLivePreview = memo(function CatalogLivePreview({
                 </div>
               </>
             ) : (() => {
-              const renderPreviewCard = (product: PreviewProductItem) => {
+              const renderPreviewCard = (
+                product: PreviewProductItem,
+                featured = false
+              ) => {
                 const cents = parsePriceToCents(product.priceInput);
                 const isAvailable = product.available !== false;
                 return (
                   <div
                     key={product.localId}
-                    style={{
-                      backgroundColor: resolvedTheme.surfaceColor,
-                      borderColor: resolvedTheme.borderColor,
-                    }}
-                    className={`flex gap-2.5 ${resolvedTheme.radiusClass} border p-2.5 shadow-2xs ${
+                    className={`flex flex-col ${featured ? 'col-span-2' : ''} ${
                       isAvailable ? '' : 'opacity-75'
                     }`}
                   >
                     <div
-                      className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-lg ${
-                        resolvedTheme.isDark ? 'bg-zinc-800' : 'bg-stone-100 dark:bg-stone-100'
+                      className={`relative w-full overflow-hidden rounded-xl ${
+                        featured ? 'aspect-[16/9]' : 'aspect-square'
+                      } ${
+                        resolvedTheme.isDark
+                          ? 'bg-zinc-800'
+                          : 'bg-stone-100 dark:bg-stone-100'
                       }`}
                     >
                       {product.imageUrl ? (
@@ -314,59 +333,54 @@ export const CatalogLivePreview = memo(function CatalogLivePreview({
                           Sem foto
                         </div>
                       )}
-                      {!isAvailable && (
+                      {!isAvailable ? (
                         <span className="absolute inset-x-0 bottom-0 bg-stone-900/85 py-0.5 text-center text-[9px] font-extrabold uppercase tracking-wide text-white">
                           Esgotado
+                        </span>
+                      ) : (
+                        <span
+                          style={actionButtonStyle}
+                          className="absolute right-1.5 bottom-1.5 flex h-7 w-7 items-center justify-center rounded-full shadow-md"
+                        >
+                          <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
                         </span>
                       )}
                     </div>
 
-                    <div className="flex min-w-0 flex-1 flex-col justify-between">
-                      <div>
+                    <div className="mt-1.5 min-w-0">
+                      <p
+                        style={{ color: resolvedTheme.textColor }}
+                        className="truncate text-[11px] font-bold"
+                      >
+                        {product.name.trim() || 'Nome do produto'}
+                      </p>
+                      {product.description.trim() && (
                         <p
-                          style={{ color: resolvedTheme.textColor }}
-                          className="truncate text-xs font-bold"
+                          style={{ color: resolvedTheme.textMutedColor }}
+                          className="line-clamp-1 text-[10px]"
                         >
-                          {product.name.trim() || 'Nome do produto'}
+                          {product.description}
                         </p>
-                        {product.description.trim() && (
-                          <p
-                            style={{ color: resolvedTheme.textMutedColor }}
-                            className="line-clamp-2 text-[10px]"
-                          >
-                            {product.description}
-                          </p>
-                        )}
-                      </div>
-
-                      <div className="mt-1 flex items-center justify-between">
-                        <span
-                          style={{ color: resolvedTheme.textColor }}
-                          className="text-xs font-extrabold"
-                        >
-                          {formatCurrency(cents)}
-                        </span>
-                        {isAvailable ? (
-                          <span
-                            style={actionButtonStyle}
-                            className={`inline-flex items-center gap-0.5 ${resolvedTheme.radiusClass} px-2.5 py-0.5 text-[10px] font-bold`}
-                          >
-                            <Plus className="h-3 w-3" />
-                            Adicionar
-                          </span>
-                        ) : (
-                          <span
-                            className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                              resolvedTheme.isDark
-                                ? 'bg-zinc-800 text-zinc-400'
-                                : 'bg-stone-200 text-stone-500 dark:bg-stone-200 dark:text-stone-500'
-                            }`}
-                          >
-                            Indisponível
-                          </span>
-                        )}
-                      </div>
+                      )}
+                      <span
+                        style={{ color: resolvedTheme.textColor }}
+                        className="mt-0.5 block text-[11px] font-extrabold tabular-nums"
+                      >
+                        {formatCurrency(cents)}
+                      </span>
                     </div>
+                  </div>
+                );
+              };
+
+              const renderPreviewGrid = (items: PreviewProductItem[]) => {
+                const hasFeaturedFirst =
+                  items.length >= 3 && items.length % 2 === 1;
+                return (
+                  <div className="grid grid-cols-2 gap-x-2.5 gap-y-3.5">
+                    {items.map((product, idx) =>
+                      renderPreviewCard(product, hasFeaturedFirst && idx === 0)
+                    )}
                   </div>
                 );
               };
@@ -374,13 +388,22 @@ export const CatalogLivePreview = memo(function CatalogLivePreview({
               if (!hasCategories) {
                 return (
                   <>
-                    <p
-                      style={{ color: resolvedTheme.textMutedColor }}
-                      className="text-[11px] font-bold uppercase tracking-wider"
-                    >
-                      Produtos para Encomenda
-                    </p>
-                    {products.map(renderPreviewCard)}
+                    <div className="flex items-baseline justify-between gap-2">
+                      <p
+                        style={{ color: resolvedTheme.textColor }}
+                        className="text-xs font-extrabold tracking-tight"
+                      >
+                        Cardápio
+                      </p>
+                      <span
+                        style={{ color: resolvedTheme.textMutedColor }}
+                        className="text-[10px] font-semibold tabular-nums"
+                      >
+                        {products.length}{' '}
+                        {products.length === 1 ? 'item' : 'itens'}
+                      </span>
+                    </div>
+                    {renderPreviewGrid(products)}
                   </>
                 );
               }
@@ -443,9 +466,7 @@ export const CatalogLivePreview = memo(function CatalogLivePreview({
                           {section.products.length === 1 ? 'item' : 'itens'}
                         </span>
                       </div>
-                      <div className="space-y-2">
-                        {section.products.map(renderPreviewCard)}
-                      </div>
+                      {renderPreviewGrid(section.products)}
                     </div>
                   ))}
                 </div>
@@ -468,37 +489,37 @@ export const CatalogLivePreview = memo(function CatalogLivePreview({
         </div>
       </div>
 
-      {/* Rodapé mockup */}
+      {/* Rodapé mockup estilo iFood */}
       <div
         style={{
-          backgroundColor: resolvedTheme.surfaceColor,
+          backgroundColor: resolvedTheme.bgColor,
           borderColor: resolvedTheme.borderColor,
         }}
-        className="border-t px-4 py-2.5"
+        className="border-t px-3 py-2.5"
       >
-        <div className="flex items-center justify-between">
-          <div>
-            <p
-              style={{ color: resolvedTheme.textMutedColor }}
-              className="text-[10px]"
+        <div
+          style={{
+            backgroundColor: resolvedTheme.primaryColor,
+            color: resolvedTheme.textOnPrimary,
+          }}
+          className="flex items-center justify-between rounded-full px-4 py-2 text-[11px] font-bold shadow-md"
+        >
+          <span className="inline-flex items-center gap-2">
+            <span
+              style={{
+                backgroundColor: hexToRgba(resolvedTheme.textOnPrimary, 0.2),
+              }}
+              className="inline-flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-extrabold tabular-nums"
             >
-              1 item selecionado
-            </p>
-            <p
-              style={{ color: resolvedTheme.textColor }}
-              className="text-xs font-extrabold"
-            >
-              {products[0]
-                ? formatCurrency(parsePriceToCents(products[0].priceInput))
-                : 'R$ 0,00'}
-            </p>
-          </div>
-          <div
-            style={actionButtonStyle}
-            className={`${resolvedTheme.radiusClass} px-3 py-1.5 text-[11px] font-bold`}
-          >
-            Finalizar Pedido
-          </div>
+              1
+            </span>
+            <span>Ver pedido</span>
+          </span>
+          <span className="tabular-nums">
+            {products[0]
+              ? formatCurrency(parsePriceToCents(products[0].priceInput))
+              : 'R$ 0,00'}
+          </span>
         </div>
       </div>
     </div>

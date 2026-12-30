@@ -11,6 +11,8 @@ import {
   LogIn,
   LogOut,
   ArrowLeft,
+  ArrowUp,
+  ArrowDown,
   Palette,
   Wallet,
   Package,
@@ -519,14 +521,47 @@ export function CreatorPage() {
     setLogoPreviewDataUrl(null);
   }
 
-  function handleAddProduct() {
-    setProducts((prev) => [...prev, createEmptyProduct()]);
+  function handleAddProduct(categoryName?: string) {
+    setProducts((prev) => [
+      ...prev,
+      {
+        ...createEmptyProduct(),
+        ...(categoryName ? { categoryName } : {}),
+      },
+    ]);
   }
 
   function handleRemoveProduct(localId: string) {
     setProducts((prev) =>
       prev.length > 1 ? prev.filter((p) => p.localId !== localId) : prev
     );
+  }
+
+  function handleMoveProduct(
+    localId: string,
+    sectionLocalIds: string[],
+    direction: -1 | 1
+  ) {
+    const posInSection = sectionLocalIds.indexOf(localId);
+    const targetPosInSection = posInSection + direction;
+    if (
+      posInSection < 0 ||
+      targetPosInSection < 0 ||
+      targetPosInSection >= sectionLocalIds.length
+    ) {
+      return;
+    }
+    const targetLocalId = sectionLocalIds[targetPosInSection];
+    setProducts((prev) => {
+      const idxA = prev.findIndex((p) => p.localId === localId);
+      const idxB = prev.findIndex((p) => p.localId === targetLocalId);
+      if (idxA < 0 || idxB < 0) return prev;
+      const next = [...prev];
+      const temp = next[idxA];
+      next[idxA] = next[idxB];
+      next[idxB] = temp;
+      return next;
+    });
   }
 
   function handleUpdateProduct(
@@ -1248,7 +1283,7 @@ export function CreatorPage() {
                     </p>
                     <button
                       type="button"
-                      onClick={handleAddProduct}
+                      onClick={() => handleAddProduct()}
                       style={{
                         backgroundColor: `${resolvedStoreTheme.primaryColor}14`,
                         color: resolvedStoreTheme.primaryColor,
@@ -1327,8 +1362,12 @@ export function CreatorPage() {
                     )}
                   </div>
 
-                  <div className="space-y-3">
-                    {products.map((product, index) => (
+                  {(() => {
+                    const renderProductCard = (
+                      product: DraftProductItem,
+                      index: number,
+                      sectionLocalIds: string[]
+                    ) => (
                       <div
                         key={product.localId}
                         className={`rounded-xl border p-3.5 transition sm:p-4 ${
@@ -1339,7 +1378,7 @@ export function CreatorPage() {
                       >
                         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-3">
-                            <span className="text-xs font-bold uppercase tracking-wide text-stone-400 dark:text-zinc-400">
+                            <span className="text-xs font-bold uppercase tracking-wide text-stone-400 dark:text-zinc-400 tabular-nums">
                               Produto #{index + 1}
                             </span>
                             <button
@@ -1382,8 +1421,46 @@ export function CreatorPage() {
                             </button>
                           </div>
 
-                          {products.length > 1 &&
-                            (confirmDeleteId === product.localId ? (
+                          <div className="flex items-center gap-1.5">
+                            {sectionLocalIds.length > 1 && (
+                              <div className="mr-1 flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleMoveProduct(
+                                      product.localId,
+                                      sectionLocalIds,
+                                      -1
+                                    )
+                                  }
+                                  disabled={index === 0}
+                                  title="Mover para cima"
+                                  aria-label={`Mover produto ${index + 1} para cima`}
+                                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-600 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-35 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                                >
+                                  <ArrowUp className="h-3.5 w-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleMoveProduct(
+                                      product.localId,
+                                      sectionLocalIds,
+                                      1
+                                    )
+                                  }
+                                  disabled={index === sectionLocalIds.length - 1}
+                                  title="Mover para baixo"
+                                  aria-label={`Mover produto ${index + 1} para baixo`}
+                                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-600 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-35 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                                >
+                                  <ArrowDown className="h-3.5 w-3.5" />
+                                </button>
+                              </div>
+                            )}
+
+                            {products.length > 1 &&
+                              (confirmDeleteId === product.localId ? (
                               <div className="flex items-center gap-1.5">
                                 <span className="text-[11px] font-semibold text-red-700 dark:text-rose-400">
                                   Excluir?
@@ -1418,6 +1495,7 @@ export function CreatorPage() {
                                 Excluir
                               </button>
                             ))}
+                          </div>
                         </div>
 
                         <div className="flex flex-col gap-3 sm:flex-row">
@@ -1520,12 +1598,95 @@ export function CreatorPage() {
                           </div>
                         </div>
                       </div>
-                    ))}
-                  </div>
+                    );
+
+                    if (categories.length === 0) {
+                      const allIds = products.map((p) => p.localId);
+                      return (
+                        <div className="space-y-3">
+                          {products.map((product, index) =>
+                            renderProductCard(product, index, allIds)
+                          )}
+                        </div>
+                      );
+                    }
+
+                    const groupedSections: Array<{
+                      key: string;
+                      title: string;
+                      categoryName?: string;
+                      items: DraftProductItem[];
+                    }> = categories.map((cat) => ({
+                      key: `cat:${cat}`,
+                      title: cat,
+                      categoryName: cat,
+                      items: products.filter((p) => p.categoryName === cat),
+                    }));
+
+                    const uncategorized = products.filter(
+                      (p) => !p.categoryName || !categories.includes(p.categoryName)
+                    );
+                    if (uncategorized.length > 0) {
+                      groupedSections.push({
+                        key: 'uncategorized',
+                        title: 'Sem categoria',
+                        items: uncategorized,
+                      });
+                    }
+
+                    return (
+                      <div className="space-y-5">
+                        {groupedSections.map((section) => {
+                          const sectionIds = section.items.map((p) => p.localId);
+                          return (
+                            <div key={section.key} className="space-y-3">
+                              {/* Divisória visual da categoria */}
+                              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-2 dark:border-zinc-700/80">
+                                <div className="flex items-center gap-2">
+                                  <span className="h-2 w-2 rounded-full bg-rose-500" />
+                                  <h4 className="text-xs font-extrabold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
+                                    {section.title}
+                                  </h4>
+                                  <span className="rounded-full bg-stone-100 px-2 py-0.5 text-[11px] font-semibold text-stone-600 tabular-nums dark:bg-zinc-800 dark:text-zinc-300">
+                                    {section.items.length}{' '}
+                                    {section.items.length === 1 ? 'item' : 'itens'}
+                                  </span>
+                                </div>
+                                {section.categoryName && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      handleAddProduct(section.categoryName)
+                                    }
+                                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-[11px] font-bold text-stone-700 transition hover:bg-stone-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                                  >
+                                    <Plus className="h-3 w-3" />
+                                    Adicionar em {section.title}
+                                  </button>
+                                )}
+                              </div>
+
+                              {section.items.length === 0 ? (
+                                <div className="rounded-xl border border-dashed border-stone-300 px-4 py-4 text-center text-xs text-stone-500 dark:border-zinc-700 dark:text-zinc-400">
+                                  Nenhum produto em <strong>{section.title}</strong> ainda.
+                                </div>
+                              ) : (
+                                <div className="space-y-3">
+                                  {section.items.map((product, idx) =>
+                                    renderProductCard(product, idx, sectionIds)
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    );
+                  })()}
 
                   <button
                     type="button"
-                    onClick={handleAddProduct}
+                    onClick={() => handleAddProduct()}
                     className="flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-dashed border-stone-300 py-2.5 text-xs font-bold text-stone-600 transition hover:border-stone-500 hover:bg-stone-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:border-zinc-500 dark:hover:bg-zinc-800/60"
                   >
                     <Plus className="h-4 w-4" />

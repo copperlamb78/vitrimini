@@ -22,6 +22,8 @@ import {
   Palette,
   Wallet,
   CalendarClock,
+  ArrowUp,
+  ArrowDown,
 } from 'lucide-react';
 import type {
   BioLinksConfig,
@@ -489,6 +491,17 @@ export function ManagePage() {
     setProducts((prev) =>
       prev.length > 1 ? prev.filter((p) => p.localId !== localId) : prev
     );
+  }
+
+  function handleMoveProduct(index: number, direction: -1 | 1) {
+    setProducts((prev) => {
+      const targetIndex = index + direction;
+      if (targetIndex < 0 || targetIndex >= prev.length) return prev;
+      const next = [...prev];
+      const [moved] = next.splice(index, 1);
+      next.splice(targetIndex, 0, moved);
+      return next;
+    });
   }
 
   function handleUpdateProduct(
@@ -1150,7 +1163,7 @@ export function ManagePage() {
               )}
 
             <div className="mt-4 space-y-3">
-              {products.map((product) => {
+              {products.map((product, index) => {
                 const displayImg =
                   product.previewDataUrl || resolveImageUrl(product.imageUrl);
 
@@ -1164,8 +1177,12 @@ export function ManagePage() {
                     }`}
                   >
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-2.5 dark:border-zinc-800">
-                      {/* Switch de Status de Estoque */}
-                      <button
+                      <div className="flex items-center gap-3">
+                        <span className="text-xs font-bold uppercase tracking-wide text-stone-400 dark:text-zinc-400 tabular-nums">
+                          #{index + 1}
+                        </span>
+                        {/* Switch de Status de Estoque */}
+                        <button
                         type="button"
                         role="switch"
                         aria-checked={product.available}
@@ -1201,9 +1218,36 @@ export function ManagePage() {
                             : 'Esgotado (Inativo)'}
                         </span>
                       </button>
+                      </div>
 
-                      {products.length > 1 && (
-                        confirmDeleteId === product.localId ? (
+                      <div className="flex items-center gap-1.5">
+                        {products.length > 1 && (
+                          <div className="mr-1 flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => handleMoveProduct(index, -1)}
+                              disabled={index === 0}
+                              title="Mover para cima"
+                              aria-label={`Mover produto ${index + 1} para cima`}
+                              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-600 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-35 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                            >
+                              <ArrowUp className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleMoveProduct(index, 1)}
+                              disabled={index === products.length - 1}
+                              title="Mover para baixo"
+                              aria-label={`Mover produto ${index + 1} para baixo`}
+                              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-600 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-35 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                            >
+                              <ArrowDown className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        )}
+
+                        {products.length > 1 && (
+                          confirmDeleteId === product.localId ? (
                           <div className="flex items-center gap-1.5">
                             <span className="text-[11px] font-semibold text-red-700 dark:text-rose-300">
                               Excluir item?
@@ -1236,7 +1280,8 @@ export function ManagePage() {
                             Excluir
                           </button>
                         )
-                      )}
+                        )}
+                      </div>
                     </div>
 
                     <div className="flex flex-col gap-3 sm:flex-row">
